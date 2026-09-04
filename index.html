@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>班主任智能工作台</title>
   <style>
 :root{
@@ -256,6 +256,130 @@ table.tbl{width:100%; border-collapse:collapse; font-size:13px; background:var(-
 .brand-title::after{content:"🌸"; font-size:13px; margin-left:6px; vertical-align:middle;}
 .view-title{font-size:20px;}
 
+/* 手机端弹窗底部滑出动画 */
+@keyframes sheetUp{from{transform:translateY(30px); opacity:.5;}to{transform:translateY(0); opacity:1;}}
+
+/* ===== 移动端适配：手机访问 + 底部固定导航栏 ===== */
+@media (max-width: 768px) {
+  /* 顶部栏压缩 */
+  .topbar{padding:8px 12px 9px; gap:8px;}
+  .topbar-main{flex-wrap:wrap; gap:8px;}
+  .brand-logo{width:34px; height:34px; font-size:20px;}
+  .brand-title{font-size:14.5px;}
+  .brand-sub{font-size:10.5px;}
+  .top-actions{gap:5px; flex-wrap:wrap;}
+  .top-actions .btn{padding:5px 8px; font-size:11.5px;}
+
+  /* 概览卡：单排横向滑动，压缩顶部高度给内容让位 */
+  .overview{
+    display:flex; gap:8px; overflow-x:auto; -webkit-overflow-scrolling:touch;
+    scroll-snap-type:x proximity; padding-bottom:2px;
+  }
+  .overview::-webkit-scrollbar{height:0;}
+  .overview .ov-card{
+    flex:0 0 auto; width:34%; min-width:116px; border-radius:13px; padding:8px 10px;
+    scroll-snap-align:start;
+  }
+  .ov-card .ov-num{font-size:19px;}
+  .ov-card .ov-label{font-size:10.5px;}
+  .ov-card .ov-ico{font-size:14px; right:7px; top:7px;}
+  .ov-card:hover{transform:none;}
+
+  /* 布局：侧栏脱离文档流，主内容占满宽度 */
+  .layout{display:block;}
+  .content{padding:14px 12px calc(86px + env(safe-area-inset-bottom, 0px));}
+
+  /* ===== 底部固定导航栏 ===== */
+  .sidebar{
+    position:fixed; left:0; right:0; bottom:0; top:auto;
+    width:100%; min-width:0; height:auto; max-height:none;
+    padding:5px 4px calc(5px + env(safe-area-inset-bottom, 0px));
+    background:rgba(252,251,248,.97);
+    backdrop-filter:saturate(140%) blur(8px);
+    border-right:none; border-top:1px solid var(--line);
+    box-shadow:0 -2px 14px rgba(90,80,70,.10);
+    overflow:visible; z-index:60;
+  }
+  .nav-group-title, .sidebar-foot{display:none;}
+  .nav{
+    flex-direction:row; gap:2px; width:100%;
+    overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch;
+  }
+  .nav::-webkit-scrollbar{height:0;}
+  .nav-item{
+    flex:0 0 auto; flex-direction:column; justify-content:center; align-items:center; gap:3px;
+    min-width:64px; min-height:52px; padding:6px 8px; font-size:10.5px; line-height:1.25; text-align:center;
+    border-left:none; border-top:3px solid transparent; border-radius:12px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .nav-item:hover{transform:none;}
+  .nav-item:active{background:var(--accent-soft);}
+  .nav-item > span:last-child{
+    white-space:nowrap; max-width:70px; overflow:hidden; text-overflow:ellipsis;
+  }
+  .nav-item.active{background:var(--accent-soft); border-top-color:var(--accent); border-left:none; color:#3c5249;}
+  .nav-item .ni-ico{width:auto; min-width:0;}
+  .nav-item .ni-ico svg{width:19px; height:19px;}
+
+  /* 表格 / 课表 / 座次表：横向滚动，避免挤压变形 */
+  .section, .module-body{overflow-x:auto;}
+  table.tbl{min-width:680px;}
+  .seat-wrap{overflow-x:auto;}
+  .seat-grid, .tt-grid{min-width:520px;}
+
+  /* 卡片与表单 */
+  .card-grid{grid-template-columns:1fr;}
+  .form-grid{grid-template-columns:1fr;}
+  .view-title{font-size:17px;}
+  .section{padding:14px; border-radius:14px;}
+  .module-head{padding:12px 14px; gap:9px;}
+  .module-body{padding:4px 14px 14px;}
+  .form-actions{flex-wrap:wrap;}
+  .form-actions .btn{flex:1 1 auto;}
+
+  /* 弹窗：手机端改为底部弹出，单手更好操作 */
+  .modal-mask{align-items:flex-end;}
+  .modal{
+    width:100%; max-width:100%; max-height:88vh;
+    border-radius:18px 18px 0 0;
+    padding-bottom:calc(10px + env(safe-area-inset-bottom, 0px));
+    animation:sheetUp .22s ease-out;
+  }
+  .modal-head{padding:13px 16px;}
+  .modal-body{padding:14px 16px;}
+  .toast{bottom:calc(96px + env(safe-area-inset-bottom, 0px));}
+
+  /* 宽表横滚时固定首列（姓名/科目），左右滑动时对得上人 */
+  .tbl th:first-child{position:sticky; left:0; z-index:3; background:var(--panel-2);}
+  .tbl td:first-child{position:sticky; left:0; z-index:2; background:var(--panel);}
+  .tbl tr:hover td:first-child{background:#FBF8F2;}
+  /* 学生名单表首列是序号，改为固定「姓名」列更有用 */
+  .tbl.tbl-stu th:first-child, .tbl.tbl-stu td:first-child{position:static;}
+  .tbl.tbl-stu th.col-name{position:sticky; left:0; z-index:3; background:var(--panel-2);}
+  .tbl.tbl-stu td.col-name{position:sticky; left:0; z-index:2; background:var(--panel);}
+  .tbl.tbl-stu tr:hover td.col-name{background:#FBF8F2;}
+}
+
+/* 超窄屏（≤380px）再压缩一点 */
+@media (max-width: 380px) {
+  .nav-item{min-width:52px; font-size:10px;}
+  .overview .ov-card{width:38%; min-width:104px;}
+}
+
+/* ===== 成绩对比分析：涨跌标记 / 考试切换高亮 / 非法输入标红 ===== */
+.delta{font-size:11.5px; margin-left:4px; font-weight:700; white-space:nowrap;}
+.delta.up{color:#4f7a63;}
+.delta.down{color:#B5705F;}
+.delta.flat{color:var(--ink-soft); font-weight:600;}
+.exam-tab{cursor:pointer; transition:.15s;}
+.exam-tab.active{background:var(--accent-soft); border:1px solid var(--accent); color:#3c5249; font-weight:700;}
+input.bad{border-color:#B5705F !important; background:#F8ECE9;}
+.sc-sum, .sc-avg{font-weight:700; color:#3c5249; white-space:nowrap;}
+
+/* ===== 联动态势：预警计数高亮 ===== */
+.pill.warn-pill{background:#F6EBD7; border:1px solid #D8C28A; color:#8a6d2f;}
+.linkage-block .row{gap:8px;}
+
 </style>
 </head>
 <body>
@@ -405,21 +529,25 @@ function defaultState() {
   };
 }
 
+/* 将任意（可能残缺/旧版）的状态对象归一化为完整、字段齐全的状态，
+   避免缺字段导致后续渲染出现 undefined；同时统一 load 与 import 的默认值处理 */
+function normalizeState(d) {
+  const base = defaultState();
+  const s = Object.assign(base, d || {});
+  ['config', 'seating', 'duty', 'attendance', 'committee', 'keyStudents', 'timetableTerms', 'currentTerm', 'exams', 'scores', 'logs', 'students'].forEach(k => {
+    if (s[k] == null) s[k] = base[k];
+  });
+  if (!s.config || typeof s.config !== 'object') s.config = base.config;
+  else s.config = Object.assign({}, base.config, s.config);
+  if (!s.seating || typeof s.seating !== 'object') s.seating = base.seating;
+  else { s.seating = Object.assign({}, base.seating, s.seating); if (!s.seating.layout) s.seating.layout = {}; }
+  if (!s.timetableTerms || typeof s.timetableTerms !== 'object') s.timetableTerms = {};
+  return s;
+}
 function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    const def = defaultState();
-    if (raw) {
-      const d = JSON.parse(raw);
-      state = Object.assign(def, d);
-      ['seating', 'duty', 'attendance', 'committee', 'keyStudents', 'timetable', 'exams', 'scores', 'logs', 'students'].forEach(k => {
-        if (state[k] == null) state[k] = def[k];
-      });
-    } else {
-      state = def;
-    }
-    if (!state.seating.layout) state.seating.layout = {};
-    if (!state.config) state.config = def.config;
+    state = raw ? normalizeState(JSON.parse(raw)) : defaultState();
   } catch (e) {
     state = defaultState();
   }
@@ -458,16 +586,35 @@ const $ = (sel, root) => (root || document).querySelector(sel);
 const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function today() { return new Date().toISOString().slice(0, 10); }
-function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.style.display = 'block';
   clearTimeout(t._t); t._t = setTimeout(() => { t.style.display = 'none'; }, 1800);
 }
 function download(filename, text, mime) {
-  const blob = new Blob([text], { type: mime || 'application/json' });
+  // CSV 加 UTF-8 BOM，避免用 Excel 打开时中文乱码
+  const isCsv = /csv/.test(mime || '');
+  const blob = new Blob([isCsv ? '\ufeff' + text : text], { type: mime || 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = filename; a.click();
   URL.revokeObjectURL(a.href);
+}
+/* CSV 解析：去除 BOM（Excel 另存的 CSV 会带），并支持引号包裹字段（内含逗号/换行） */
+function csvRows(text) {
+  const t = String(text == null ? '' : text).replace(/^\ufeff/, '');
+  const rows = []; let row = [], cur = '', inQ = false;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t[i];
+    if (inQ) {
+      if (ch === '"') { if (t[i + 1] === '"') { cur += '"'; i++; } else inQ = false; }
+      else cur += ch;
+    } else if (ch === '"') inQ = true;
+    else if (ch === ',') { row.push(cur); cur = ''; }
+    else if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; }
+    else if (ch !== '\r') cur += ch;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(c => String(c).trim() !== ''));
 }
 function stuName(id) { const s = state.students.find(x => x.id === id); return s ? s.name : '（已删除）'; }
 function examName(id) { const e = state.exams.find(x => x.id === id); return e ? e.name : '未命名'; }
@@ -477,9 +624,9 @@ function overview() {
   const s = state.students;
   const total = s.length;
   const male = s.filter(x => x.gender === '男').length;
-  const female = total - male;
+  const female = s.filter(x => x.gender === '女').length;
   const board = s.filter(x => x.board === '住校').length;
-  const day = total - board;
+  const day = s.filter(x => x.board === '走读').length;
   const cards = [
     ['ov-1', '👥', total, '全班总人数'],
     ['ov-2', '👦', male, '男生人数'],
@@ -525,11 +672,23 @@ function renderNav() {
   ).join('');
   $$('#nav .nav-item').forEach(el => el.onclick = () => {
     current = el.dataset.key; renderNav(); renderView();
+    // 手机端：切换页面后回到顶部（桌面端行为完全不变）
+    if (window.innerWidth <= 768) window.scrollTo({ top: 0, behavior: 'smooth' });
   });
+  // 手机端：底部导航为横向滚动，让当前激活项自动居中可见。
+  // 只调整导航容器自身的 scrollLeft，不会带动整个页面滚动。
+  if (window.innerWidth <= 768) {
+    const navEl = $('#nav');
+    const act = navEl && navEl.querySelector('.nav-item.active');
+    if (navEl && act) {
+      const delta = act.getBoundingClientRect().left - navEl.getBoundingClientRect().left;
+      navEl.scrollLeft += delta - (navEl.clientWidth - act.offsetWidth) / 2;
+    }
+  }
 }
 
 /* ---------------- 视图调度 ---------------- */
-function refresh() { overview(); renderView(); }
+function refresh() { overview(); renderView(); layoutFix(); }
 function renderView() {
   const c = $('#view-container');
   if (current === 'home') return viewHome(c);
@@ -552,6 +711,7 @@ function viewHome(c) {
     `<div class="view-head"><div><div class="view-title">工作台首页</div>` +
     `<div class="view-desc">常规教务 + 学情特色，从宏观概览到精细化管理</div></div></div>` +
     viewTransferBlock() +
+    linkageOverview() +
     wrap('📱 手机管理专项（中职重点治理）', [MODULE_PHONE]) +
     wrap('📋 板块A · 常规工作（每日必做）', MODULES_A) +
     wrap('🌟 板块B · 特色学情工作（分层管理）', MODULES_B);
@@ -653,7 +813,7 @@ function bindModules() {
     if (b.dataset.add === 'attendanceLog') {
       current = 'attendance';
       attDate = attDate || today();
-      renderView();
+      renderNav(); renderView();
       toast('请在「出勤记录」按日登记，保存后自动汇总至此');
       return;
     }
@@ -665,7 +825,7 @@ function bindModules() {
     save(); renderView(); toast('已删除');
   });
   $$('[data-editatt]').forEach(b => b.onclick = () => {
-    current = 'attendance'; attDate = b.dataset.editatt; renderView();
+    current = 'attendance'; attDate = b.dataset.editatt; renderNav(); renderView();
   });
   $$('[data-delatt]').forEach(b => b.onclick = () => {
     if (confirm('删除该日出勤记录？')) {
@@ -745,14 +905,17 @@ function viewStudents(c) {
     `<div class="view-head"><div><div class="view-title">👥 学生名单</div>` +
     `<div class="view-desc">维护本班学籍基础信息，顶部概览与多模块数据联动来源于此</div></div>` +
     `<button class="btn primary" id="add-stu">＋ 添加学生</button></div>` +
-    `<div class="section"><table class="tbl"><thead><tr>
-      <th>#</th><th>姓名</th><th>性别</th><th>住校/走读</th><th>联系电话</th>
-      <th>父亲</th><th>父亲电话</th><th>母亲</th><th>母亲电话</th><th>小组</th><th>关爱标签</th><th>操作</th></tr></thead><tbody>`;
+    `<div class="section"><div class="row" style="margin-bottom:10px">
+       <input id="stu-search" placeholder="🔍 搜索姓名 / 电话 / 小组 / 身份证号" style="flex:1;max-width:320px">
+       <span class="muted" id="stu-count">共 ${state.students.length} 人</span>
+     </div><table class="tbl tbl-stu"><thead><tr>
+      <th>#</th><th class="col-name">姓名</th><th>性别</th><th>身份证号</th><th>住校/走读</th><th>联系电话</th>
+      <th>父亲</th><th>父亲电话</th><th>母亲</th><th>母亲电话</th><th>小组</th><th>关爱标签</th><th>操作</th></tr></thead><tbody id="stu-body">`;
   if (state.students.length === 0)
-    html += `<tr><td colspan="12" class="muted">还没有学生，点击「添加学生」或从顶部「模板 / 导入」批量录入。</td></tr>`;
+    html += `<tr><td colspan="13" class="muted">还没有学生，点击「添加学生」或从顶部「模板 / 导入」批量录入。</td></tr>`;
   state.students.forEach((s, i) => {
     const gcls = s.gender === '女' ? 'g-girl' : 'g-boy';
-    html += `<tr><td>${i + 1}</td><td class="${gcls}"><b>${esc(s.name)}</b></td><td>${esc(s.gender)}</td><td>${esc(s.board)}</td>
+    html += `<tr data-search="${esc((s.name + ' ' + s.phone + ' ' + (s.idCard || '') + ' ' + (s.group || '')).toLowerCase())}"><td>${i + 1}</td><td class="${gcls} col-name"><b>${esc(s.name)}</b></td><td>${esc(s.gender)}</td><td>${esc(s.idCard || '')}</td><td>${esc(s.board)}</td>
       <td>${esc(s.phone)}</td>
       <td>${esc(s.father || '')}</td><td>${esc(s.fatherPhone || '')}</td>
       <td>${esc(s.mother || '')}</td><td>${esc(s.motherPhone || '')}</td>
@@ -764,16 +927,38 @@ function viewStudents(c) {
   html += `</tbody></table></div>`;
   c.innerHTML = html;
   $('#add-stu').onclick = () => openStudentForm(null);
+  // 搜索筛选：只切换行的显示，不重绘，避免打断输入
+  const si = $('#stu-search');
+  if (si) si.oninput = () => {
+    const kw = si.value.trim().toLowerCase();
+    let vis = 0;
+    $$('#stu-body tr').forEach(tr => {
+      const hit = !kw || (tr.dataset.search || '').indexOf(kw) >= 0;
+      tr.style.display = hit ? '' : 'none';
+      if (hit) vis++;
+    });
+    const tip = $('#stu-count');
+    if (tip) tip.textContent = kw ? `筛选出 ${vis} 人` : `共 ${state.students.length} 人`;
+  };
   $$('[data-edit]', c).forEach(b => b.onclick = () => openStudentForm(b.dataset.edit));
   $$('[data-delstu]', c).forEach(b => b.onclick = () => {
-    if (confirm('确定删除该学生？相关座次、成绩、出勤等关联数据将一并清理。')) {
+    if (confirm('确定删除该学生？相关座次、成绩、出勤、值日等关联数据将一并清理。')) {
       const sid = b.dataset.delstu;
+      const stu = state.students.find(x => x.id === sid);
+      const sname = stu ? stu.name : '';
       state.students = state.students.filter(x => x.id !== sid);
       Object.keys(state.seating.layout).forEach(k => { if (state.seating.layout[k] === sid) delete state.seating.layout[k]; });
       Object.keys(state.scores).forEach(eid => { if (state.scores[eid]) delete state.scores[eid][sid]; });
       Object.keys(state.attendance).forEach(d => { if (state.attendance[d]) delete state.attendance[d][sid]; });
       state.keyStudents = state.keyStudents.filter(k => k.studentId !== sid);
       state.committee = state.committee.filter(m => m.studentId !== sid);
+      // 值日生表按姓名存储，需把该生从每天的值日名单中移除
+      if (sname) {
+        Object.keys(state.duty).forEach(d => {
+          const arr = String(state.duty[d] || '').split(/[、,，]/).map(x => x.trim()).filter(x => x && x !== sname);
+          state.duty[d] = arr.join('、');
+        });
+      }
       save(); refresh();
     }
   });
@@ -785,6 +970,7 @@ function openStudentForm(id) {
   const html = `<div class="form-grid">
     <div class="field"><label>姓名 *</label><input id="stu_name" value="${v('name')}"></div>
     <div class="field"><label>性别</label><select id="stu_gender"><option ${sel('gender', '男', '女')}>男</option><option ${sel('gender', '女', '男')}>女</option></select></div>
+    <div class="field"><label>身份证号</label><input id="stu_idCard" value="${v('idCard')}" maxlength="18" placeholder="18位身份证号，末位可为X"></div>
     <div class="field"><label>住校/走读</label><select id="stu_board"><option ${sel('board', '住校', '走读')}>住校</option><option ${sel('board', '走读', '住校')}>走读</option></select></div>
     <div class="field"><label>小组</label><input id="stu_group" value="${v('group')}"></div>
     <div class="field"><label>联系电话</label><input id="stu_phone" value="${v('phone')}"></div>
@@ -799,8 +985,14 @@ function openStudentForm(id) {
   openModal(id ? '编辑学生' : '添加学生', html, () => {
     const name = $('#stu_name').value.trim();
     if (!name) { toast('请填写姓名'); return false; }
+    const idCard = $('#stu_idCard').value.trim();
+    if (idCard && !/^\d{17}[\dXx]$/.test(idCard)) {
+      toast('身份证号应为18位（末位可为X），请检查');
+      return false;
+    }
     const data = {
       name, gender: $('#stu_gender').value, board: $('#stu_board').value,
+      idCard,
       group: $('#stu_group').value.trim(), phone: $('#stu_phone').value.trim(),
       father: $('#stu_father').value.trim(), fatherPhone: $('#stu_fatherPhone').value.trim(),
       mother: $('#stu_mother').value.trim(), motherPhone: $('#stu_motherPhone').value.trim(),
@@ -821,36 +1013,174 @@ function viewSeating(c) {
   const cols = cfg.cols || 8, rows = cfg.rows || 7;
   const opts = sel => `<option value="">（空）</option>` +
     state.students.map(s => `<option value="${s.id}" ${sel === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
+  // 排座情况统计（含重复排座检测）
+  const used = {}; let dup = 0;
+  Object.keys(cfg.layout).forEach(k => {
+    const v = cfg.layout[k]; if (!v) return;
+    if (used[v]) dup++; used[v] = 1;
+  });
+  const seatedN = Object.keys(used).length;
+  const unseated = Math.max(0, state.students.length - seatedN);
   let html =
     `<div class="view-head"><div><div class="view-title">🪑 座次表</div>` +
-    `<div class="view-desc">点击每格选择学生，可一键自动排座</div></div>
+    `<div class="view-desc">点击每格选择学生；改动即时保存，名单变动后可重新自动排座</div></div>
      <div class="row">
+       <label class="tt-term-label">列</label><input type="number" id="seat-cols" min="1" max="12" value="${cols}" style="width:70px">
+       <label class="tt-term-label">行</label><input type="number" id="seat-rows" min="1" max="12" value="${rows}" style="width:70px">
+       <button class="btn sm" id="apply-size">应用行列</button>
        <button class="btn primary sm" id="auto-seat">自动排座</button>
        <button class="btn sm" id="clear-seat">清空</button>
-       <button class="btn primary sm" id="save-seat">保存座次</button>
      </div></div>
-     <div class="section seat-wrap"><div class="seat-grid" style="grid-template-columns:repeat(${cols},1fr)">`;
+     <div class="section seat-wrap">
+       <div class="row" style="margin-bottom:8px">
+         <span class="pill">座位 <b>${cols * rows}</b> 个</span>
+         <span class="pill">已排 <b>${seatedN}</b> 人</span>
+         <span class="pill${unseated ? ' warn-pill' : ''}">未排 <b>${unseated}</b> 人</span>
+         ${dup ? `<span class="pill warn-pill">⚠️ 有 ${dup} 人被重复排座</span>` : ''}
+       </div>
+       <div class="seat-grid" style="grid-template-columns:repeat(${cols},1fr)">`;
   for (let i = 0; i < cols * rows; i++) {
     const sid = cfg.layout[i] || '';
     html += `<div class="seat"><select data-seat="${i}">${opts(sid)}</select></div>`;
   }
   html += `</div></div>`;
   c.innerHTML = html;
+  $('#apply-size').onclick = () => {
+    const c2 = Math.max(1, Math.min(12, Number($('#seat-cols').value) || 8));
+    const r2 = Math.max(1, Math.min(12, Number($('#seat-rows').value) || 7));
+    cfg.cols = c2; cfg.rows = r2;
+    // 超出新座位总数的旧排座丢弃
+    const next = {};
+    Object.keys(cfg.layout).forEach(k => { if (Number(k) < c2 * r2) next[k] = cfg.layout[k]; });
+    cfg.layout = next;
+    save(); renderView(); toast(`已调整为 ${c2} 列 × ${r2} 行`);
+  };
   $('#auto-seat').onclick = () => {
+    if (!state.students.length) { toast('请先在「学生名单」添加学生'); return; }
     const ids = state.students.map(s => s.id);
     cfg.layout = {};
     ids.forEach((id, i) => { if (i < cols * rows) cfg.layout[i] = id; });
-    renderView(); toast('已按名单顺序自动排座，记得点「保存座次」');
+    save(); renderView(); toast('已按名单顺序自动排座并保存');
   };
-  $('#clear-seat').onclick = () => { cfg.layout = {}; renderView(); };
-  $('#save-seat').onclick = () => {
-    cfg.layout = {};
-    $$('[data-seat]').forEach(s => cfg.layout[s.dataset.seat] = s.value);
-    save(); toast('座次已保存');
+  $('#clear-seat').onclick = () => {
+    if (!confirm('确定清空全部座次安排？')) return;
+    cfg.layout = {}; save(); renderView(); toast('已清空座次');
   };
+  // 改动即时保存，避免切换页面后丢失
+  $$('[data-seat]', c).forEach(s => s.onchange = () => {
+    cfg.layout[s.dataset.seat] = s.value; save(); toast('座位已保存');
+  });
 }
 
 /* ---------- 成绩分析 ---------- */
+/* 计算某学生一次考试的总分/均分（忽略空值与非法值） */
+function stuTotal(sc, subs) {
+  let sum = 0, cn = 0;
+  subs.forEach(sub => {
+    const v = sc && sc[sub];
+    if (v !== '' && v != null && isFinite(Number(v))) { sum += Number(v); cn++; }
+  });
+  return cn ? { sum, avg: sum / cn, cn } : null;
+}
+/* 某次考试的全班总分排名（同名次按并列处理） */
+function examRanking(examId, subs) {
+  const map = state.scores[examId] || {};
+  const rows = state.students.map(s => {
+    const t = stuTotal(map[s.id], subs);
+    return { id: s.id, name: s.name, sum: t ? t.sum : null, avg: t ? t.avg : null, rank: null };
+  });
+  const scored = rows.filter(r => r.sum != null).sort((a, b) => b.sum - a.sum);
+  scored.forEach((r, i) => r.rank = i + 1);
+  return rows;
+}
+/* 涨跌单元格：当前值 + 较上一次的变化 */
+function deltaCell(cur, prev, digits) {
+  const d = digits == null ? 1 : digits;
+  if (cur == null) return '<span class="muted">—</span>';
+  const c = Number(cur);
+  if (prev == null || !isFinite(Number(prev))) return c.toFixed(d);
+  const diff = c - Number(prev);
+  if (Math.abs(diff) < 0.05) return `${c.toFixed(d)} <span class="delta flat">持平</span>`;
+  const cls = diff > 0 ? 'up' : 'down';
+  return `${c.toFixed(d)} <span class="delta ${cls}">${diff > 0 ? '↑' : '↓'}${Math.abs(diff).toFixed(d)}</span>`;
+}
+/* 刷新录入行尾的总分/均分 */
+function updateRowTotal(tr, subs) {
+  if (!tr) return;
+  const obj = {};
+  $$('[data-sc]', tr).forEach(i => { obj[i.dataset.sub] = i.value.trim() === '' ? '' : Number(i.value); });
+  const t = stuTotal(obj, subs);
+  const sumEl = $('.sc-sum', tr), avgEl = $('.sc-avg', tr);
+  if (sumEl) sumEl.textContent = t ? String(t.sum) : '—';
+  if (avgEl) avgEl.textContent = t ? t.avg.toFixed(1) : '—';
+}
+/* 学生个人：历次考试单科 + 总分对比 */
+function stuTrackHTML(sid, subs) {
+  if (!sid) return '<div class="ledger-empty">请先在「学生名单」添加学生。</div>';
+  if (!state.exams.length) return '<div class="ledger-empty">暂无考试数据。</div>';
+  const rows = state.exams.map(e => {
+    const sc = (state.scores[e.id] && state.scores[e.id][sid]) || {};
+    const t = stuTotal(sc, subs);
+    const ranks = examRanking(e.id, subs);
+    const me = ranks.find(r => r.id === sid);
+    return { exam: e, sc, total: t ? t.sum : null, avg: t ? t.avg : null, rank: me ? me.rank : null, totalCnt: ranks.filter(r => r.sum != null).length };
+  });
+  let html = `<table class="tbl"><thead><tr><th style="width:120px">考试</th>${subs.map(s => `<th>${s}</th>`).join('')}<th>总分</th><th>均分</th><th>班排名</th></tr></thead><tbody>`;
+  rows.forEach((r, i) => {
+    const p = i > 0 ? rows[i - 1] : null;
+    html += `<tr><td>${esc(r.exam.name)}</td>`;
+    subs.forEach(sub => {
+      const v = (r.sc[sub] === '' || r.sc[sub] == null) ? null : Number(r.sc[sub]);
+      const pv = p ? ((p.sc[sub] === '' || p.sc[sub] == null) ? null : Number(p.sc[sub])) : null;
+      html += `<td>${deltaCell(v, pv)}</td>`;
+    });
+    html += `<td><b>${deltaCell(r.total, p ? p.total : null)}</b></td>`;
+    html += `<td>${deltaCell(r.avg, p ? p.avg : null)}</td>`;
+    let rankTxt = '<span class="muted">—</span>';
+    if (r.rank != null) {
+      if (p && p.rank != null) {
+        const rd = p.rank - r.rank; // 正数=名次前进
+        const cls = rd > 0 ? 'up' : (rd < 0 ? 'down' : 'flat');
+        rankTxt = `${r.rank}/${r.totalCnt} <span class="delta ${cls}">${rd > 0 ? '↑' + rd : (rd < 0 ? '↓' + Math.abs(rd) : '持平')}</span>`;
+      } else rankTxt = `${r.rank}/${r.totalCnt}`;
+    }
+    html += `<td>${rankTxt}</td></tr>`;
+  });
+  return html + `</tbody></table>`;
+}
+/* 班级层面：历次考试各科均分 / 总均分 / 及格率对比 */
+function examCompareBlock(subs) {
+  const exams = state.exams;
+  const stats = exams.map(e => {
+    const map = state.scores[e.id] || {};
+    const ids = state.students.map(s => s.id);
+    const per = {};
+    let allSum = 0, allCnt = 0, passCnt = 0, totCnt = 0;
+    subs.forEach(sub => {
+      let sum = 0, cnt = 0, pass = 0;
+      ids.forEach(id => {
+        const v = map[id] && map[id][sub];
+        if (v !== '' && v != null && isFinite(Number(v))) {
+          const n = Number(v); sum += n; cnt++; if (n >= 60) pass++;
+        }
+      });
+      per[sub] = cnt ? sum / cnt : null;
+      allSum += sum; allCnt += cnt; passCnt += pass; totCnt += cnt;
+    });
+    return { exam: e, per, avg: allCnt ? allSum / allCnt : null, rate: totCnt ? passCnt / totCnt * 100 : null };
+  });
+  let html = `<div class="section"><h3>📈 班级历次考试对比</h3>
+    <div class="muted" style="margin-bottom:10px">各次考试的班级均分与及格率走势，箭头为较上一次考试的变化（↑进步 / ↓退步）。</div>
+    <table class="tbl"><thead><tr><th style="width:120px">考试</th>${subs.map(s => `<th>${s}</th>`).join('')}<th>总均分</th><th>及格率</th></tr></thead><tbody>`;
+  stats.forEach((s, i) => {
+    const p = i > 0 ? stats[i - 1] : null;
+    html += `<tr><td>${esc(s.exam.name)}</td>`;
+    subs.forEach(sub => { html += `<td>${deltaCell(s.per[sub], p ? p.per[sub] : null)}</td>`; });
+    html += `<td><b>${deltaCell(s.avg, p ? p.avg : null)}</b></td>`;
+    html += `<td>${deltaCell(s.rate, p ? p.rate : null)}</td></tr>`;
+  });
+  return html + `</tbody></table></div>`;
+}
 function viewScores(c) {
   const exams = state.exams;
   let html =
@@ -870,60 +1200,120 @@ function viewScores(c) {
     return;
   }
   const cur = (currentExam && exams.find(e => e.id === currentExam)) ? currentExam : exams[0].id;
-  html += `<div class="section"><div class="row" id="exam-tabs">` +
-    exams.map(e => `<span class="pill" data-exam="${e.id}" style="cursor:pointer">${esc(e.name)}</span>`).join('') + `</div></div>`;
   const subs = SUBJECTS;
+  // 考试切换（当前项高亮）+ 重命名 / 删除
+  html += `<div class="section"><div class="row" id="exam-tabs">` +
+    exams.map(e => `<span class="pill exam-tab${e.id === cur ? ' active' : ''}" data-exam="${e.id}" title="点击切换到该次考试">${esc(e.name)}</span>`).join('') + `</div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn sm" id="rename-exam">✏️ 重命名</button>
+      <button class="btn danger sm" id="del-exam">🗑️ 删除本次考试</button>
+      <span class="muted">共 ${exams.length} 次考试 · 切换考试前请先保存当前录入</span>
+    </div></div>`;
+  // 成绩录入（含总分 / 均分，随输入实时计算）
   html += `<div class="section"><h3>成绩录入 · ${esc(examName(cur))}</h3>
-    <table class="tbl"><thead><tr><th>姓名</th>${subs.map(s => `<th>${s}</th>`).join('')}</tr></thead><tbody>`;
+    <table class="tbl"><thead><tr><th style="width:110px">姓名</th>${subs.map(s => `<th>${s}</th>`).join('')}<th>总分</th><th>均分</th></tr></thead><tbody>`;
+  if (state.students.length === 0)
+    html += `<tr><td colspan="${subs.length + 3}" class="muted">还没有学生，请先到「学生名单」添加或导入。</td></tr>`;
   state.students.forEach(s => {
     const sc = (state.scores[cur] && state.scores[cur][s.id]) || {};
+    const t = stuTotal(sc, subs);
     html += `<tr><td>${esc(s.name)}</td>` +
       subs.map(sub => `<td><input type="number" min="0" max="150" data-sc="${s.id}" data-sub="${sub}" value="${sc[sub] != null ? sc[sub] : ''}"></td>`).join('') +
-      `</tr>`;
+      `<td class="sc-sum">${t ? t.sum : '—'}</td><td class="sc-avg">${t ? t.avg.toFixed(1) : '—'}</td></tr>`;
   });
   html += `</tbody></table>
-    <div class="ledger-tools"><button class="btn primary sm" id="save-score">保存成绩</button></div></div>`;
+    <div class="ledger-tools"><button class="btn primary sm" id="save-score">保存成绩</button>
+    <span class="muted">总分 / 均分随输入自动计算，确认无误后点保存</span></div></div>`;
+  // 班级统计 + 历次对比 + 学生追踪
   html += scoreStats(cur, subs);
+  if (exams.length >= 2) html += examCompareBlock(subs);
+  html += `<div class="section"><h3>👤 学生成绩追踪（单科 + 总分）</h3>
+    <div class="ledger-tools">
+      <select id="track-stu" title="选择要对比的学生">${state.students.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}</select>
+      <span class="muted">查看该生历次考试的单科成绩、总分与班级排名变化</span>
+    </div><div id="track-body"></div></div>`;
   c.innerHTML = html;
   $('#add-exam').onclick = openExamForm;
   $('#score-template').onclick = downloadScoreTemplate;
   $('#score-import').onclick = () => $('#score-file-input').click();
+  // 输入时实时刷新该行总分 / 均分
+  $$('[data-sc]', c).forEach(inp => inp.oninput = () => {
+    inp.classList.remove('bad');
+    updateRowTotal(inp.closest('tr'), subs);
+  });
   $('#save-score').onclick = () => {
-    const map = {};
-    $$('[data-sc]').forEach(inp => {
+    const map = {}; let bad = 0, over = 0;
+    $$('[data-sc]', c).forEach(inp => {
       const sid = inp.dataset.sc, sub = inp.dataset.sub;
       map[sid] = map[sid] || {};
-      map[sid][sub] = inp.value === '' ? '' : Number(inp.value);
+      const raw = inp.value.trim();
+      if (raw === '') { map[sid][sub] = ''; return; }
+      const v = Number(raw);
+      if (!isFinite(v)) { bad++; inp.classList.add('bad'); return; }
+      if (v < 0 || v > 150) { over++; inp.classList.add('bad'); }
+      map[sid][sub] = v;
     });
-    state.scores[cur] = map; save(); toast('成绩已保存');
+    if (bad) { toast('有 ' + bad + ' 个成绩不是有效数字（已标红），请修正后再保存'); return; }
+    if (over) { toast('有 ' + over + ' 个成绩超出 0-150 范围（已标红），请修正后再保存'); return; }
+    state.scores[cur] = map; save(); renderView(); toast('成绩已保存');
   };
   $$('[data-exam]', c).forEach(p => p.onclick = () => { currentExam = p.dataset.exam; renderView(); });
+  $('#rename-exam').onclick = () => {
+    const e = state.exams.find(x => x.id === cur);
+    if (!e) return;
+    openModal('重命名考试',
+      `<div class="field"><label>考试名称</label><input id="ex_name" value="${esc(e.name)}"></div>
+       <div class="field"><label>日期</label><input type="date" id="ex_date" value="${esc(e.date || '')}"></div>`,
+      () => {
+        const n = $('#ex_name').value.trim();
+        if (!n) { toast('请填写名称'); return false; }
+        e.name = n; e.date = $('#ex_date').value;
+        save(); renderView(); toast('已更新');
+      });
+  };
+  $('#del-exam').onclick = () => {
+    const e = state.exams.find(x => x.id === cur);
+    if (!e) return;
+    if (!confirm(`确定删除「${e.name}」？该次考试的全部成绩将一并清除，且不可恢复。`)) return;
+    state.exams = state.exams.filter(x => x.id !== cur);
+    delete state.scores[cur];
+    currentExam = state.exams.length ? state.exams[0].id : null;
+    save(); renderView(); toast('已删除该次考试');
+  };
+  const trackSel = $('#track-stu'), trackBody = $('#track-body');
+  const renderTrack = () => { trackBody.innerHTML = stuTrackHTML(trackSel.value, subs); };
+  if (trackSel && trackBody) { trackSel.onchange = renderTrack; renderTrack(); }
 }
 function scoreStats(examId, subs) {
   const map = state.scores[examId] || {};
   const ids = state.students.map(s => s.id);
   let html = `<div class="section"><h3>班级统计 · ${esc(examName(examId))}</h3>
-    <table class="tbl"><thead><tr><th>科目</th><th>平均分</th><th>及格率</th><th>分布</th></tr></thead><tbody>`;
+    <table class="tbl"><thead><tr><th>科目</th><th>平均分</th><th>最高分</th><th>最低分</th><th>及格人数</th><th>分布</th></tr></thead><tbody>`;
   subs.forEach(sub => {
-    let sum = 0, cnt = 0, pass = 0;
+    let sum = 0, cnt = 0, pass = 0, mx = null, mn = null;
     ids.forEach(id => {
       const v = map[id] && map[id][sub];
-      if (v !== '' && v != null) { sum += Number(v); cnt++; if (Number(v) >= 60) pass++; }
+      if (v !== '' && v != null && isFinite(Number(v))) {
+        const n = Number(v);
+        sum += n; cnt++; if (n >= 60) pass++;
+        if (mx == null || n > mx) mx = n;
+        if (mn == null || n < mn) mn = n;
+      }
     });
     const avg = cnt ? (sum / cnt).toFixed(1) : '—';
     const rate = cnt ? Math.round(pass / cnt * 100) : 0;
-    html += `<tr><td>${sub}</td><td>${avg}</td><td>${cnt ? rate + '%' : '—'}</td><td><div class="bar"><i style="width:${rate}%"></i></div></td></tr>`;
+    html += `<tr><td>${sub}</td><td>${avg}</td><td>${mx == null ? '—' : mx}</td><td>${mn == null ? '—' : mn}</td>` +
+      `<td>${cnt ? pass + '/' + cnt + '（' + rate + '%）' : '—'}</td><td><div class="bar"><i style="width:${rate}%"></i></div></td></tr>`;
   });
   html += `</tbody></table>`;
-  const rows = ids.map(id => {
-    const sc = map[id]; if (!sc) return null;
-    let sum = 0, cn = 0;
-    subs.forEach(sub => { if (sc[sub] !== '' && sc[sub] != null) { sum += Number(sc[sub]); cn++; } });
-    return cn ? { name: stuName(id), avg: (sum / cn).toFixed(1) } : null;
-  }).filter(Boolean).sort((a, b) => b.avg - a.avg);
-  if (rows.length) {
-    html += `<h3 style="margin-top:16px">学生个人平均分（前10）</h3><div class="row">` +
-      rows.slice(0, 10).map(r => `<span class="tag">${esc(r.name)} ${r.avg}</span>`).join('') + `</div>`;
+  const ranked = examRanking(examId, subs).filter(r => r.sum != null);
+  if (ranked.length) {
+    html += `<h3 style="margin-top:16px">学生总分排名</h3>
+      <table class="tbl"><thead><tr><th style="width:70px">名次</th><th>姓名</th><th>总分</th><th>平均分</th></tr></thead><tbody>` +
+      ranked.map(r => `<tr><td>${r.rank}</td><td>${esc(r.name)}</td><td><b>${r.sum}</b></td><td>${r.avg.toFixed(1)}</td></tr>`).join('') +
+      `</tbody></table>`;
+  } else {
+    html += `<div class="ledger-empty" style="margin-top:12px">本次考试暂无成绩数据，请在上方录入或导入。</div>`;
   }
   html += `</div>`;
   return html;
@@ -1037,20 +1427,29 @@ function attSummaryInline(map) {
 }
 function attSummary() {
   const ids = state.students.map(s => s.id);
-  const stat = {}; ids.forEach(id => stat[id] = { total: 0, absent: 0 });
+  const stat = {}; ids.forEach(id => stat[id] = { total: 0, absent: 0, late: 0, leave: 0 });
   Object.values(state.attendance).forEach(rec => {
     Object.keys(rec).forEach(id => {
-      if (stat[id]) { stat[id].total++; if (rec[id] === '缺') stat[id].absent++; }
+      const st = stat[id]; if (!st) return;
+      st.total++;
+      if (rec[id] === '缺') st.absent++;
+      else if (rec[id] === '迟') st.late++;
+      else if (rec[id] === '病' || rec[id] === '事') st.leave++;
     });
   });
-  let html = `<div class="section"><h3>出勤汇总</h3><table class="tbl"><thead><tr>
-    <th>姓名</th><th>登记天数</th><th>缺勤次数</th><th>出勤率</th></tr></thead><tbody>`;
+  let html = `<div class="section"><h3>出勤汇总（累计全部登记日）</h3><table class="tbl"><thead><tr>
+    <th>姓名</th><th>登记天数</th><th>迟到</th><th>缺勤</th><th>请假</th><th>出勤率</th></tr></thead><tbody>`;
+  if (!state.students.length) html += `<tr><td colspan="6" class="muted">还没有学生，请先到「学生名单」添加。</td></tr>`;
   state.students.forEach(s => {
     const st = stat[s.id];
     const rate = st.total ? Math.round((st.total - st.absent) / st.total * 100) : 0;
-    html += `<tr><td>${esc(s.name)}</td><td>${st.total}</td><td>${st.absent}</td><td>${st.total ? rate + '%' : '—'}</td></tr>`;
+    const cell = n => (n ? `<b>${n}</b>` : '<span class="muted">0</span>');
+    html += `<tr><td>${esc(s.name)}</td><td>${st.total}</td>` +
+      `<td>${cell(st.late)}</td><td>${cell(st.absent)}</td><td>${cell(st.leave)}</td>` +
+      `<td>${st.total ? rate + '%' : '—'}</td></tr>`;
   });
-  html += `</tbody></table></div>`;
+  html += `</tbody></table>
+    <div class="muted" style="margin-top:8px">出勤率 ＝（登记天数 − 缺勤天数）÷ 登记天数；迟到与请假单独统计，不计入缺勤。</div></div>`;
   return html;
 }
 
@@ -1106,8 +1505,27 @@ function computeLinkage() {
       SUBJECTS.forEach(sub => { const v = sc[sub]; if (v !== '' && v != null && Number(v) < 60) fail[id]++; });
     });
   });
+  // 成绩下滑：对比「按日期排序后」的最近两次考试的总分（日期缺失时退回数组顺序）
+  const drop = {}; ids.forEach(id => drop[id] = 0);
+  const examsForDrop = (() => {
+    const dated = state.exams.filter(e => e.date);
+    return dated.length >= 2
+      ? dated.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+      : state.exams.slice();
+  })();
+  if (examsForDrop.length >= 2) {
+    const e1 = examsForDrop[examsForDrop.length - 2], e2 = examsForDrop[examsForDrop.length - 1];
+    ids.forEach(id => {
+      const a = stuTotal((state.scores[e1.id] || {})[id], SUBJECTS);
+      const b = stuTotal((state.scores[e2.id] || {})[id], SUBJECTS);
+      if (a && b && (a.sum - b.sum) >= 30) drop[id] = a.sum - b.sum;
+    });
+  }
   const inKey = new Set(state.keyStudents.map(k => k.studentId));
-  return state.students.filter(s => s.singleParent || s.specialHealth || att[s.id].absent >= 3 || att[s.id].late >= 3 || fail[s.id] >= 2)
+  return state.students.filter(s =>
+    s.singleParent || s.specialHealth ||
+    att[s.id].absent >= 3 || att[s.id].late >= 3 ||
+    fail[s.id] >= 2 || drop[s.id] > 0)
     .map(s => {
       const reasons = [];
       if (s.singleParent) reasons.push('单亲');
@@ -1115,8 +1533,34 @@ function computeLinkage() {
       if (att[s.id].absent >= 3) reasons.push('缺勤' + att[s.id].absent + '次');
       if (att[s.id].late >= 3) reasons.push('迟到' + att[s.id].late + '次');
       if (fail[s.id] >= 2) reasons.push('不及格' + fail[s.id] + '科');
+      if (drop[s.id] > 0) reasons.push('总分下滑' + drop[s.id] + '分');
       return { s, reasons, added: inKey.has(s.id) };
     });
+}
+/* 首页全站联动态势概览 */
+function linkageOverview() {
+  const total = state.students.length;
+  const link = computeLinkage();
+  const attDays = Object.keys(state.attendance).length;
+  let lastExam = null;
+  if (state.exams.length) {
+    const e = state.exams[state.exams.length - 1];
+    const scored = examRanking(e.id, SUBJECTS).filter(r => r.sum != null);
+    if (scored.length) {
+      const avg = scored.reduce((a, b) => a + b.sum, 0) / scored.length;
+      lastExam = { name: e.name, avg: avg.toFixed(1), cnt: scored.length };
+    }
+  }
+  return `<div class="section linkage-block"><h3>🔗 全站联动态势</h3>
+    <div class="row">
+      <span class="pill">👥 学生 <b>${total}</b> 人</span>
+      <span class="pill">📅 出勤登记 <b>${attDays}</b> 天</span>
+      <span class="pill">⭐ 重点关注 <b>${state.keyStudents.length}</b> 人</span>
+      <span class="pill${link.length ? ' warn-pill' : ''}">⚠️ 联动预警 <b>${link.length}</b> 人</span>
+      ${lastExam ? `<span class="pill">📊 最近「${esc(lastExam.name)}」人均总分 <b>${lastExam.avg}</b> 分</span>` : ''}
+    </div>
+    <div class="muted" style="margin-top:8px">自动汇总自：学生名单 · 出勤记录 · 成绩分析 · 重点关注；预警规则为缺勤≥3次、迟到≥3次、累计不及格≥2科，或最近两次考试总分下滑≥30分。</div>
+  </div>`;
 }
 function viewKey(c) {
   const opts = `<option value="">选择学生</option>` +
@@ -1154,6 +1598,7 @@ function viewKey(c) {
     `<div class="section"><div class="ledger-tools">
        <select id="key_stu">${opts}</select>
        <input id="key_reason" placeholder="关注原因（如：单亲/厌学/特殊体质）" style="flex:1">
+       <input id="key_measure" placeholder="干预措施（如：每周谈心一次、联系家长）" style="flex:1">
        <input id="key_level" placeholder="等级" style="width:90px">
        <button class="btn primary sm" id="add-key">＋ 添加</button>
      </div><div class="ledger-list">`;
@@ -1162,7 +1607,9 @@ function viewKey(c) {
     html += `<div class="ledger-item"><div class="li-main">
       <div><b>${esc(stuName(k.studentId))}</b> <span class="tag warn">${esc(k.level || '')}</span></div>
       <div class="li-meta">原因：${esc(k.reason || '—')}　｜　措施：${esc(k.measure || '—')}</div>
-      </div><button class="btn danger sm" data-delkey="${i}">删除</button></div>`;
+      </div><div style="display:flex;gap:6px;flex-direction:column">
+        <button class="btn sm" data-editkey="${i}">编辑措施</button>
+        <button class="btn danger sm" data-delkey="${i}">删除</button></div></div>`;
   });
   html += `</div></div>`;
   c.innerHTML = html;
@@ -1171,10 +1618,25 @@ function viewKey(c) {
     if (!sid) { toast('请先选择学生'); return; }
     state.keyStudents.push({
       studentId: sid, reason: $('#key_reason').value.trim(),
-      level: $('#key_level').value.trim(), measure: ''
+      level: $('#key_level').value.trim(), measure: $('#key_measure').value.trim()
     });
     save(); renderView(); toast('已添加');
   };
+  $$('[data-editkey]', c).forEach(b => b.onclick = () => {
+    const i = Number(b.dataset.editkey);
+    const k = state.keyStudents[i];
+    if (!k) return;
+    openModal('编辑重点关注 · ' + stuName(k.studentId),
+      `<div class="field"><label>关注原因</label><input id="ek_reason" value="${esc(k.reason || '')}" placeholder="如：单亲/厌学/特殊体质"></div>
+       <div class="field"><label>等级</label><input id="ek_level" value="${esc(k.level || '')}" placeholder="如：一级 / 重点"></div>
+       <div class="field"><label>干预措施</label><textarea id="ek_measure" placeholder="如：每周谈心一次、联系家长、安排帮扶小组">${esc(k.measure || '')}</textarea></div>`,
+      () => {
+        k.reason = $('#ek_reason').value.trim();
+        k.level = $('#ek_level').value.trim();
+        k.measure = $('#ek_measure').value.trim();
+        save(); renderView(); toast('已更新');
+      });
+  });
   $$('[data-addlink]', c).forEach(b => b.onclick = () => {
     const sid = b.dataset.addlink;
     if (state.keyStudents.some(k => k.studentId === sid)) { toast('已在重点关注中'); return; }
@@ -1290,11 +1752,9 @@ function importData(file) {
       const d = JSON.parse(r.result);
       if (d && d.students) {
         if (confirm('导入将覆盖当前本地数据，确定继续？')) {
-          const def = defaultState();
-          state = Object.assign(def, d);
-          ['config', 'seating', 'duty', 'attendance', 'committee', 'keyStudents', 'timetableTerms', 'currentTerm', 'exams', 'scores', 'logs', 'students'].forEach(k => { if (state[k] == null) state[k] = def[k]; });
+          state = normalizeState(d);
           migrateTimetable();
-          save(); current = 'home'; refresh();
+          save(); current = 'home'; renderNav(); refresh();
           toast('导入成功');
         }
       } else toast('文件格式不正确');
@@ -1303,8 +1763,8 @@ function importData(file) {
   r.readAsText(file);
 }
 function downloadTemplate() {
-  const head = '姓名,性别,住校走读,联系电话,父亲,父亲电话,母亲,母亲电话,小组,单亲(是/否),特殊体质(是/否),备注\n';
-  const sample = '张三,男,住校,13800000000,张父,13900000000,李母,13700000000,一组,否,否,示例\n';
+  const head = '姓名,性别,身份证号,住校走读,联系电话,父亲,父亲电话,母亲,母亲电话,小组,单亲(是/否),特殊体质(是/否),备注\n';
+  const sample = '张三,男,110101200801011234,住校,13800000000,张父,13900000000,李母,13700000000,一组,否,否,示例\n';
   download('学生名单导入模板.csv', head + sample, 'text/csv');
   toast('模板已下载');
 }
@@ -1312,18 +1772,19 @@ function importStudentsCSV(file) {
   const r = new FileReader();
   r.onload = () => {
     try {
-      const lines = r.result.split(/\r?\n/).filter(l => l.trim());
-      if (lines.length < 2) { toast('模板为空'); return; }
-      const head = lines[0].split(',');
+      const rows = csvRows(r.result);
+      if (rows.length < 2) { toast('模板为空'); return; }
+      const head = rows[0].map(h => String(h).trim());
       const idx = k => head.indexOf(k);
       const newStus = [];
-      for (let i = 1; i < lines.length; i++) {
-        const cols = lines[i].split(',');
+      for (let i = 1; i < rows.length; i++) {
+        const cols = rows[i];
         const name = (cols[idx('姓名')] || '').trim();
         if (!name) continue;
         newStus.push({
           id: uid(), name,
           gender: (cols[idx('性别')] || '男').trim(),
+          idCard: (cols[idx('身份证号')] || '').trim(),
           board: (cols[idx('住校走读')] || '住校').trim(),
           phone: (cols[idx('联系电话')] || '').trim(),
           father: (cols[idx('父亲')] || '').trim(),
@@ -1361,16 +1822,16 @@ function importScoresCSV(file) {
   const r = new FileReader();
   r.onload = () => {
     try {
-      const lines = r.result.split(/\r?\n/).filter(l => l.trim());
-      if (lines.length < 2) { toast('模板为空'); return; }
-      const head = lines[0].split(',');
+      const rows = csvRows(r.result);
+      if (rows.length < 2) { toast('模板为空'); return; }
+      const head = rows[0].map(h => String(h).trim());
       const idxName = head.indexOf('姓名');
       const subIdx = SUBJECTS.map(s => head.indexOf(s));
       if (idxName < 0) { toast('缺少「姓名」列'); return; }
       const map = state.scores[cur] || {};
       let cnt = 0;
-      for (let i = 1; i < lines.length; i++) {
-        const cols = lines[i].split(',');
+      for (let i = 1; i < rows.length; i++) {
+        const cols = rows[i];
         const name = (cols[idxName] || '').trim();
         if (!name) continue;
         const stu = state.students.find(x => x.name === name);
