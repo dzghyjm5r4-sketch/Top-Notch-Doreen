@@ -140,7 +140,9 @@ table.tbl{width:100%; border-collapse:collapse; font-size:13px; background:var(-
 .seat-grid{display:grid; gap:8px; margin-top:6px;}
 .seat{aspect-ratio:1.4/1; border:1px dashed var(--line); border-radius:10px; display:flex; align-items:center; justify-content:center; background:#fff; font-size:12.5px; text-align:center; padding:4px;}
 .seat.aisle{background:transparent; border:none;}
-.seat select{font-size:12px; padding:3px;}
+.seat select{font-size:12px; padding:3px; background:transparent; border-color:rgba(74,70,65,.14);}
+.seat.seat-boy{background:#E7F0FA; border-color:#BBD3EE;}
+.seat.seat-girl{background:#FBE7EF; border-color:#F0C6D8;}
 
 /* ===== 课程表 ===== */
 .tt-grid{display:grid; gap:4px;}
@@ -154,6 +156,7 @@ table.tbl{width:100%; border-collapse:collapse; font-size:13px; background:var(-
 
 /* ===== 标签 ===== */
 .tag{display:inline-block; padding:1px 8px; border-radius:20px; font-size:11.5px; background:var(--accent-soft); color:#3c5249; margin:1px 2px;}
+.tag.good{background:#E6F5EC; color:#2f7d4f;}
 .tag.warn{background:#F6EBD7; color:#8a6d2f;}
 .tag.pink{background:#F3E6E4; color:#9c6b66;}
 
@@ -380,6 +383,41 @@ input.bad{border-color:#B5705F !important; background:#F8ECE9;}
 .pill.warn-pill{background:#F6EBD7; border:1px solid #D8C28A; color:#8a6d2f;}
 .linkage-block .row{gap:8px;}
 
+/* ===== 今日待办智能提醒（跨模块联动入口） ===== */
+.reminder{background:linear-gradient(160deg,#FAF7F0,#FCFBF8); border-color:#EADFCB;}
+.reminder.done{border-color:#D8E4DC;}
+.rem-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:12px;}
+.rem-head h3{margin:0;}
+.rem-list{display:flex; flex-direction:column; gap:8px;}
+.rem-item{display:flex; align-items:center; gap:12px; width:100%; text-align:left; font-family:inherit; font-size:13px;
+  border:1px solid var(--line); background:#fff; border-radius:13px; padding:11px 13px; cursor:pointer; color:var(--ink);
+  box-shadow:0 1px 2px rgba(90,80,70,.04); transition:.15s;}
+.rem-item:hover{border-color:var(--accent); box-shadow:0 4px 12px rgba(90,80,70,.10); transform:translateY(-1px);}
+.rem-item.rem-warn{border-color:#E8D4B8; background:#FDF9F1;}
+.rem-item.rem-warn:hover{border-color:#D8C28A;}
+.rem-ico{font-size:20px; flex:none; width:28px; text-align:center;}
+.rem-txt{flex:1; min-width:0;}
+.rem-txt b{display:block; font-weight:700; font-size:13.5px; line-height:1.4;}
+.rem-txt i{display:block; font-style:normal; font-size:11.5px; color:var(--ink-soft); margin-top:1px;}
+.rem-arrow{font-size:20px; color:#CBBFAE; flex:none; transition:.15s;}
+.rem-item:hover .rem-arrow{color:var(--accent); transform:translateX(2px);}
+.rem-done{background:var(--accent-soft); border:1px solid #CFE0D8; color:#3c5249; border-radius:13px; padding:12px 14px; font-size:13px;}
+
+/* ===== 联动预警直达入口 ===== */
+.link-jump-row{display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:12px; padding-top:12px; border-top:1px dashed var(--line);}
+.link-jump{border:none; background:var(--accent); color:#fff; border-radius:20px; padding:7px 15px; font-size:12.5px; cursor:pointer; font-family:inherit; box-shadow:0 2px 8px rgba(126,155,143,.35); transition:.15s;}
+.link-jump:hover{filter:brightness(1.07); transform:translateY(-1px);}
+
+/* ===== 全局细节打磨 ===== */
+button{font-family:inherit;}
+.btn:active,.rem-item:active,.link-jump:active{transform:translateY(0);}
+.pill{transition:.15s;}
+@media (max-width:768px){
+  .rem-item{padding:10px 11px;}
+  .rem-ico{font-size:18px; width:24px;}
+  .rem-item .rem-txt b{font-size:13px;}
+}
+
 </style>
 </head>
 <body>
@@ -398,8 +436,8 @@ input.bad{border-color:#B5705F !important; background:#F8ECE9;}
         <button class="btn ghost" id="btn-template" title="下载学生名单导入模板">⬇️ 模板</button>
         <button class="btn ghost" id="btn-export" title="导出全部数据为备份">⬆️ 导出</button>
         <button class="btn ghost" id="btn-import" title="导入备份或学生CSV">⬇️ 导入</button>
-        <input type="file" id="file-input" accept=".json,.csv" style="display:none" />
-        <input type="file" id="score-file-input" accept=".csv" style="display:none" />
+        <input type="file" id="file-input" accept=".json,.csv,.xlsx,.xls" style="display:none" />
+        <input type="file" id="score-file-input" accept=".csv,.xlsx,.xls" style="display:none" />
       </div>
     </div>
     <div class="overview" id="overview-cards"><!-- 5张概览卡片由JS渲染 --></div>
@@ -446,6 +484,8 @@ const NAV = [
   { key: 'attendance',  icon: '📅', label: '出勤记录' },
   { key: 'committee',   icon: '🏅', label: '班委名单' },
   { key: 'key',         icon: '⭐', label: '重点关注学生' },
+  { key: 'honors',      icon: '🏆', label: '荣誉与处分' },
+  { key: 'points',      icon: '🎁', label: '积分兑换' },
   { key: 'parents',     icon: '📞', label: '家长联系方式' },
   { key: 'timetable',   icon: '🗓️', label: '课程表' },
 ];
@@ -463,6 +503,8 @@ function navSVG(k) {
     committee: s + '<circle cx="12" cy="9" r="4.1"/><path d="M6 20a6 6 0 0 1 12 0"/><path d="M12 6.4l.85 1.75 1.9.28-1.38 1.34.33 1.9L12 11.5l-1.7.9.33-1.9L9.25 8.4l1.9-.28z" stroke-width="1.1"/></svg>',
     key: s + '<path d="M12 4.4l2 4.3 4.6.55-3.4 3.2 1 4.6-4.2-2.3-4.2 2.3 1-4.6L4.4 9.2l4.6-.55z"/></svg>',
     parents: s + '<path d="M6 4h3l1.4 3v2a8 8 0 0 1-4.4 7.1"/><path d="M18 4h-3l-1.4 3v2a8 8 0 0 0 4.4 7.1"/><path d="M6 4a2 2 0 0 0-2 2v.2A2 2 0 0 0 6 8.4M18 4a2 2 0 0 1 2 2v.2A2 2 0 0 1 18 8.4"/></svg>',
+    honors: s + '<circle cx="12" cy="8.4" r="4.2"/><path d="M8.6 12.4 7 21h10l-1.6-8.6"/><path d="M9.5 21h5"/><path d="M10 4.5h4"/>',
+    points: s + '<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M4 13h16"/><path d="M12 9v11"/><path d="M12 5.6c-2-2.6-5.2-2.1-5.2-2.1 0 0 3.2.5 5.2 2.1z"/>',
     timetable: s + '<rect x="4" y="5" width="16" height="15" rx="2.6"/><path d="M4 9.5h16M9 5v15M15 5v15"/></svg>'
   };
   return (m[k] || (s + '<circle cx="12" cy="12" r="6.5"/></svg>'));
@@ -525,7 +567,16 @@ function defaultState() {
         { name: '录取公示', date: '' }
       ]
     },
-    logs: {}
+    logs: {},
+    honors: [],
+    points: {
+      balances: {},
+      rewards: [
+        { id: 'r1', name: '提前一天回家卡', cost: 50 },
+        { id: 'r2', name: '免值日卡', cost: 30 }
+      ],
+      records: []
+    }
   };
 }
 
@@ -534,7 +585,7 @@ function defaultState() {
 function normalizeState(d) {
   const base = defaultState();
   const s = Object.assign(base, d || {});
-  ['config', 'seating', 'duty', 'attendance', 'committee', 'keyStudents', 'timetableTerms', 'currentTerm', 'exams', 'scores', 'logs', 'students'].forEach(k => {
+  ['config', 'seating', 'duty', 'attendance', 'committee', 'keyStudents', 'timetableTerms', 'currentTerm', 'exams', 'scores', 'logs', 'students', 'honors'].forEach(k => {
     if (s[k] == null) s[k] = base[k];
   });
   if (!s.config || typeof s.config !== 'object') s.config = base.config;
@@ -542,6 +593,13 @@ function normalizeState(d) {
   if (!s.seating || typeof s.seating !== 'object') s.seating = base.seating;
   else { s.seating = Object.assign({}, base.seating, s.seating); if (!s.seating.layout) s.seating.layout = {}; }
   if (!s.timetableTerms || typeof s.timetableTerms !== 'object') s.timetableTerms = {};
+  if (!Array.isArray(s.honors)) s.honors = [];
+  if (!s.points || typeof s.points !== 'object') s.points = base.points;
+  else s.points = {
+    balances: (s.points.balances && typeof s.points.balances === 'object') ? s.points.balances : {},
+    rewards: Array.isArray(s.points.rewards) ? s.points.rewards : [],
+    records: Array.isArray(s.points.records) ? s.points.records : []
+  };
   return s;
 }
 function load() {
@@ -585,7 +643,11 @@ function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 const $ = (sel, root) => (root || document).querySelector(sel);
 const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-function today() { return new Date().toISOString().slice(0, 10); }
+function today() {
+  // 用本地时区日期，避免中国(UTC+8)凌晨 0-8 点被 toISOString 算成昨天
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+}
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.style.display = 'block';
@@ -598,6 +660,79 @@ function download(filename, text, mime) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = filename; a.click();
   URL.revokeObjectURL(a.href);
+}
+/* 生成并下载 .xlsx（零依赖，手写 ZIP 容器 + OOXML，单元格用 inlineStr） */
+function downloadXlsx(filename, rows) {
+  const bytes = makeXlsx(rows);
+  const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+  URL.revokeObjectURL(a.href);
+}
+function makeXlsx(rows) {
+  const enc = new TextEncoder();
+  const escCell = v => String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  let body = '';
+  rows.forEach((row, r) => {
+    let cells = '';
+    row.forEach((v, c) => {
+      const ref = numToCol(c + 1) + (r + 1);
+      cells += `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${escCell(v)}</t></is></c>`;
+    });
+    body += `<row r="${r + 1}">${cells}</row>`;
+  });
+  const sheetXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${body}</worksheet>`;
+  const wbXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets></workbook>`;
+  const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="xl/styles.xml"/></Relationships>`;
+  const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="1"><fill><patternFill patternType="none"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles><dxfs count="0"/></styleSheet>`;
+  const wbRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`;
+  return zipStore([
+    { name: '[Content_Types].xml', bytes: enc.encode(contentTypes) },
+    { name: '_rels/.rels', bytes: enc.encode(rootRels) },
+    { name: 'xl/workbook.xml', bytes: enc.encode(wbXml) },
+    { name: 'xl/_rels/workbook.xml.rels', bytes: enc.encode(wbRels) },
+    { name: 'xl/worksheets/sheet1.xml', bytes: enc.encode(sheetXml) },
+    { name: 'xl/styles.xml', bytes: enc.encode(styles) }
+  ]);
+}
+function zipStore(entries) {
+  const enc = new TextEncoder();
+  const parts = [], central = []; let offset = 0;
+  entries.forEach(e => {
+    const nameBytes = enc.encode(e.name);
+    const data = e.bytes;
+    const crc = crc32(data);
+    const lh = new Uint8Array(30 + nameBytes.length); const ldv = new DataView(lh.buffer);
+    ldv.setUint32(0, 0x04034b50, true); ldv.setUint16(4, 20, true); ldv.setUint16(6, 0, true);
+    ldv.setUint16(8, 0, true); ldv.setUint16(10, 0, true); ldv.setUint16(12, 0, true);
+    ldv.setUint32(14, crc, true); ldv.setUint32(18, data.length, true); ldv.setUint32(22, data.length, true);
+    ldv.setUint16(26, nameBytes.length, true); ldv.setUint16(28, 0, true);
+    lh.set(nameBytes, 30);
+    parts.push(lh, data);
+    const ch = new Uint8Array(46 + nameBytes.length); const cdv = new DataView(ch.buffer);
+    cdv.setUint32(0, 0x02014b50, true); cdv.setUint16(4, 20, true); cdv.setUint16(6, 20, true);
+    cdv.setUint16(8, 0, true); cdv.setUint16(10, 0, true); cdv.setUint16(12, 0, true);
+    cdv.setUint32(14, 0, true);              // 修改日期
+    cdv.setUint32(16, crc, true);            // CRC-32（中央目录里位于偏移 16）
+    cdv.setUint32(20, data.length, true); cdv.setUint32(24, data.length, true);
+    cdv.setUint16(28, nameBytes.length, true); cdv.setUint16(30, 0, true);
+    cdv.setUint16(32, 0, true); cdv.setUint16(34, 0, true); cdv.setUint16(36, 0, true);
+    cdv.setUint32(38, 0, true); cdv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+    central.push(ch);
+    offset += lh.length + data.length;
+  });
+  const cenSize = central.reduce((a, c) => a + c.length, 0); const cenOffset = offset;
+  const eocd = new Uint8Array(22); const edv = new DataView(eocd.buffer);
+  edv.setUint32(0, 0x06054b50, true); edv.setUint16(4, 0, true); edv.setUint16(6, 0, true);
+  edv.setUint16(8, entries.length, true); edv.setUint16(10, entries.length, true);
+  edv.setUint32(12, cenSize, true); edv.setUint32(16, cenOffset, true); edv.setUint16(20, 0, true);
+  const all = [...parts, ...central, eocd];
+  let total = all.reduce((a, p) => a + p.length, 0);
+  const out = new Uint8Array(total); let p = 0; all.forEach(x => { out.set(x, p); p += x.length; });
+  return out;
 }
 /* CSV 解析：去除 BOM（Excel 另存的 CSV 会带），并支持引号包裹字段（内含逗号/换行） */
 function csvRows(text) {
@@ -699,6 +834,8 @@ function renderView() {
   if (current === 'attendance') return viewAttendance(c);
   if (current === 'committee') return viewCommittee(c);
   if (current === 'key') return viewKey(c);
+  if (current === 'honors') return viewHonors(c);
+  if (current === 'points') return viewPoints(c);
   if (current === 'parents') return viewParents(c);
   if (current === 'timetable') return viewTimetable(c);
 }
@@ -710,6 +847,7 @@ function viewHome(c) {
   c.innerHTML =
     `<div class="view-head"><div><div class="view-title">工作台首页</div>` +
     `<div class="view-desc">常规教务 + 学情特色，从宏观概览到精细化管理</div></div></div>` +
+    viewReminderStrip() +
     viewTransferBlock() +
     linkageOverview() +
     wrap('📱 手机管理专项（中职重点治理）', [MODULE_PHONE]) +
@@ -717,6 +855,26 @@ function viewHome(c) {
     wrap('🌟 板块B · 特色学情工作（分层管理）', MODULES_B);
   $('#set-transfer').onclick = openTransferForm;
   bindModules();
+}
+
+/* 待办提醒 / 联动预警条采用事件委托（在容器上绑定一次，重渲染后依然有效）：
+   点击提醒 → 直达对应页；转段类提醒停留在首页并滚到倒计时块 */
+function bindViewDelegates() {
+  const vc = $('#view-container');
+  if (!vc || vc.dataset.delegateBound) return;
+  vc.dataset.delegateBound = '1';
+  vc.addEventListener('click', ev => {
+    const b = ev.target.closest ? ev.target.closest('[data-go]') : null;
+    if (!b) return;
+    const k = b.dataset.go;
+    ev.preventDefault();
+    if (k === 'home') {
+      const tb = $('.transfer');
+      if (tb) tb.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    goNav(k);
+  });
 }
 function moduleHTML(m) {
   let body;
@@ -727,6 +885,7 @@ function moduleHTML(m) {
     body =
       `<div class="ledger-tools">
          <button class="btn primary sm" data-add="${m.key}">＋ 添加记录</button>
+         ${m.key === 'themeMeeting' ? `<button class="btn sm" data-importword="${m.key}" title="从 Word 文档导入班会要点">⬆️ 导入Word</button><input type="file" accept=".docx,.txt" data-wordfile="${m.key}" style="display:none">` : ''}
          <span class="muted">共 ${logs.length} 条台账</span>
        </div>
        <div class="ledger-list">` +
@@ -833,14 +992,27 @@ function bindModules() {
       save(); renderView(); toast('已删除该日出勤');
     }
   });
+  // 主题班会：Word 文档导入
+  const wbtn = $('[data-importword]');
+  if (wbtn) {
+    wbtn.onclick = () => { const fi = $('[data-wordfile="' + wbtn.dataset.importword + '"]'); if (fi) fi.click(); };
+  }
+  $$('[data-wordfile]').forEach(fi => fi.onchange = () => {
+    const f = fi.files[0]; if (!f) return;
+    importThemeWord(f); fi.value = '';
+  });
 }
 function openModuleForm(key) {
   const m = ALL_MODULES.find(x => x.key === key);
+  // 偏长文本的字段自动用多行输入框，方便录入要点/内容
+  const LONG = new Set(['summary', 'content', 'measure', 'plan', 'situation', 'result', 'desc', 'signal', 'note', 'members', 'task']);
   const html = `<div class="form-grid">` + m.fields.map(f =>
     `<div class="field"><label>${f.l}</label>` +
     (f.t === 'date'
       ? `<input type="date" id="f_${f.k}" value="${today()}">`
-      : `<input id="f_${f.k}" type="text" placeholder="${f.l}">`) +
+      : LONG.has(f.k)
+        ? `<textarea id="f_${f.k}" rows="3" placeholder="${f.l}"></textarea>`
+        : `<input id="f_${f.k}" type="text" placeholder="${f.l}">`) +
     `</div>`
   ).join('') + `</div>`;
   openModal(m.name + ' · 添加记录', html, () => {
@@ -850,6 +1022,384 @@ function openModuleForm(key) {
     state.logs[key].push(rec);
     save(); renderView(); toast('已保存');
   });
+}
+
+/* ---------- 主题班会 Word 文档导入（零外部依赖，浏览器原生解析 docx） ---------- */
+async function importThemeWord(file) {
+  const m = ALL_MODULES.find(x => x.key === 'themeMeeting');
+  let text;
+  try {
+    if (/\.docx$/i.test(file.name)) text = await parseDocx(file);
+    else if (/\.txt$/i.test(file.name) || /\.md$/i.test(file.name)) text = await file.text();
+    else { toast('仅支持 .docx / .txt 文件，请用 Word 另存为 .docx 后导入'); return; }
+  } catch (e) { toast('解析失败：' + (e && e.message ? e.message : e)); return; }
+  if (!text || !text.trim()) { toast('文档未提取到文本内容'); return; }
+  openThemeWordForm(m, text);
+}
+function openThemeWordForm(m, text) {
+  const html = `<div class="form-grid">` + m.fields.map(f =>
+    `<div class="field"><label>${f.l}</label>` +
+    (f.t === 'date'
+      ? `<input type="date" id="f_${f.k}" value="${today()}">`
+      : `<textarea id="f_${f.k}" rows="6" placeholder="${f.l}">${f.k === 'summary' ? esc(text) : ''}</textarea>`) +
+    `</div>`
+  ).join('') + `</div>
+  <div class="muted">已自动提取 Word 正文，可补充班会主题；要点记录区已预填文档内容，可编辑后保存。</div>`;
+  openModal('主题班会 · 从Word导入', html, () => {
+    const rec = { id: uid(), date: today() };
+    m.fields.forEach(f => rec[f.k] = $('#f_' + f.k).value.trim());
+    if (!rec.theme) rec.theme = '（未命名班会）';
+    state.logs['themeMeeting'] = state.logs['themeMeeting'] || [];
+    state.logs['themeMeeting'].push(rec);
+    save(); renderView(); toast('已导入班会记录');
+  });
+}
+async function parseDocx(file) {
+  const buf = await file.arrayBuffer();
+  const dv = new DataView(buf);
+  const u8 = new Uint8Array(buf);
+  const files = [];
+  let off = 0;
+  while (off + 4 <= u8.length) {
+    if (dv.getUint32(off, true) !== 0x04034b50) break; // 不是 local file header，停止遍历
+    const flag = dv.getUint16(off + 6, true);
+    const method = dv.getUint16(off + 8, true);
+    const compSize = dv.getUint32(off + 18, true);
+    const fnameLen = dv.getUint16(off + 26, true);
+    const extraLen = dv.getUint16(off + 28, true);
+    let name = '';
+    for (let i = 0; i < fnameLen; i++) name += String.fromCharCode(u8[off + 30 + i]);
+    const dataStart = off + 30 + fnameLen + extraLen;
+    files.push({ name, method, comp: u8.subarray(dataStart, dataStart + compSize) });
+    off = dataStart + compSize;
+    if (flag & 0x08) off += 16; // 跳过可选 data descriptor（crc + 大小字段）
+  }
+  const doc = files.find(f => f.name === 'word/document.xml') || files.find(f => /document\.xml$/.test(f.name));
+  if (!doc) throw new Error('未找到 document.xml');
+  let xmlBytes;
+  if (doc.method === 0) xmlBytes = doc.comp;
+  else if (doc.method === 8) xmlBytes = await inflateRaw(doc.comp);
+  else throw new Error('不支持的压缩方式（method=' + doc.method + '）');
+  const xml = new TextDecoder('utf-8').decode(xmlBytes);
+  return extractDocxText(xml);
+}
+async function inflateRaw(data) {
+  if (typeof DecompressionStream === 'undefined') throw new Error('当前浏览器不支持解压，请改用 Chrome/Edge，或把文档另存为 .txt 再导入');
+  const ds = new DecompressionStream('deflate-raw');
+  const w = ds.writable.getWriter(); w.write(data); w.close();
+  const r = ds.readable.getReader();
+  const chunks = [];
+  while (true) { const { done, value } = await r.read(); if (done) break; chunks.push(value); }
+  let len = 0; chunks.forEach(c => len += c.length);
+  const out = new Uint8Array(len); let p = 0;
+  chunks.forEach(c => { out.set(c, p); p += c.length; });
+  return out;
+}
+function extractDocxText(xml) {
+  const paras = xml.split(/<w:p[ >]/).slice(1);
+  const lines = paras.map(seg => {
+    const inner = seg.split('</w:p>')[0];
+    const re = /<w:t[^>]*>([\s\S]*?)<\/w:t>/g;
+    let m, txt = '';
+    while ((m = re.exec(inner)) !== null) txt += m[1];
+    return txt.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'");
+  });
+  return lines.filter(l => l.trim()).join('\n');
+}
+
+/* ---------- Excel 文档导入（零外部依赖，浏览器原生解析 xlsx / xls） ---------- */
+function decodeXmlEnt(s) {
+  return String(s == null ? '' : s)
+    .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(parseInt(d, 10)))
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+}
+function colToNum(col) { let n = 0; for (let i = 0; i < col.length; i++) n = n * 26 + (col.charCodeAt(i) - 64); return n; }
+function numToCol(n) { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; }
+function dec(u8) { return new TextDecoder('utf-8').decode(u8); }
+function crc32(u8) { let c = ~0; for (let i = 0; i < u8.length; i++) { c ^= u8[i]; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1)); } return (~c) >>> 0; }
+
+/* 解压一个 ZIP 容器，返回 [{name, bytes}]（stored 或 deflate-raw） */
+async function unzipEntries(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const files = []; let off = 0;
+  while (off + 4 <= u8.length) {
+    if (dv.getUint32(off, true) !== 0x04034b50) break; // local file header 签名
+    const flag = dv.getUint16(off + 6, true);
+    const method = dv.getUint16(off + 8, true);
+    const compSize = dv.getUint32(off + 18, true);
+    const fnameLen = dv.getUint16(off + 26, true);
+    const extraLen = dv.getUint16(off + 28, true);
+    let name = ''; for (let i = 0; i < fnameLen; i++) name += String.fromCharCode(u8[off + 30 + i]);
+    const dataStart = off + 30 + fnameLen + extraLen;
+    const comp = u8.subarray(dataStart, dataStart + compSize);
+    let bytes;
+    if (method === 0) bytes = comp;
+    else if (method === 8) bytes = await inflateRaw(comp);
+    else throw new Error('不支持的压缩方式（method=' + method + '）');
+    files.push({ name, bytes });
+    off = dataStart + compSize;
+    if (flag & 0x08) off += 16; // 跳过可选 data descriptor
+  }
+  return files;
+}
+
+/* xlsx（OOXML）：解析 sharedStrings + 第一个工作表 */
+async function parseXlsx(u8) {
+  const entries = await unzipEntries(u8);
+  const get = n => entries.find(e => e.name === n);
+  const getRe = re => entries.find(e => re.test(e.name));
+  const ssEntry = get('xl/sharedStrings.xml');
+  let sst = [];
+  if (ssEntry) sst = parseSharedStrings(dec(ssEntry.bytes));
+  let sheetFile = 'xl/worksheets/sheet1.xml';
+  const wb = get('xl/workbook.xml');
+  if (wb) {
+    const wbx = dec(wb.bytes);
+    const tags = [...wbx.matchAll(/<sheet\b[^>]*\bname="([^"]*)"[^>]*\br:id="([^"]*)"/g)];
+    const rels = get('xl/_rels/workbook.xml.rels');
+    const ridMap = {};
+    if (rels) { const rx = dec(rels.bytes); [...rx.matchAll(/<Relationship\b[^>]*\bId="([^"]*)"[^>]*\bTarget="([^"]*)"/g)].forEach(m => ridMap[m[1]] = m[2]); }
+    if (tags.length) {
+      let rel = (ridMap[tags[0][2]] || '').replace(/^\//, '');
+      if (rel && !/^xl\//.test(rel)) rel = 'xl/' + rel;
+      if (rel) sheetFile = rel;
+    }
+  }
+  const sh = get(sheetFile) || getRe(/worksheets\/sheet\d+\.xml$/);
+  if (!sh) throw new Error('未找到工作表');
+  return parseSheetXml(dec(sh.bytes), sst);
+}
+function parseSharedStrings(xml) {
+  const out = []; const re = /<si>([\s\S]*?)<\/si>/g; let m;
+  while ((m = re.exec(xml))) { let txt = ''; const tr = /<t[^>]*>([\s\S]*?)<\/t>/g; let tm; while ((tm = tr.exec(m[1]))) txt += tm[1]; out.push(decodeXmlEnt(txt)); }
+  return out;
+}
+function parseSheetXml(xml, sst) {
+  const rows = []; let maxCol = 0;
+  const rowRe = /<row\b[^>]*\br="(\d+)"[^>]*>([\s\S]*?)<\/row>/g; let rm;
+  while ((rm = rowRe.exec(xml))) {
+    const rIdx = parseInt(rm[1], 10) - 1;
+    const inner = rm[2];
+    const cRe = /<c\b\s([^>]*)>([\s\S]*?)<\/c>/g; let cm;
+    const cells = {};
+    while ((cm = cRe.exec(inner))) {
+      const attrs = cm[1], body = cm[2];
+      const ref = (attrs.match(/\br="([A-Z]+\d+)"/) || [])[1]; if (!ref) continue;
+      const t = (attrs.match(/\bt="([^"]*)"/) || [])[1] || '';
+      const col = colToNum(ref.replace(/\d+$/, '')) - 1; if (col > maxCol) maxCol = col;
+      let val = ''; const vm = body.match(/<v>([\s\S]*?)<\/v>/);
+      if (t === 's') { const idx = vm ? parseInt(vm[1], 10) : -1; val = (idx >= 0 && sst[idx] != null) ? sst[idx] : ''; }
+      else if (t === 'inlineStr') { let txt = ''; const tr = /<t[^>]*>([\s\S]*?)<\/t>/g; let tm; while ((tm = tr.exec(body))) txt += tm[1]; val = decodeXmlEnt(txt); }
+      else if (t === 'b') { val = vm ? (vm[1] === '1' || /true/i.test(vm[1]) ? 'TRUE' : 'FALSE') : ''; }
+      else if (vm) { val = decodeXmlEnt(vm[1].trim()); }
+      cells[col] = val;
+    }
+    rows[rIdx] = cells;
+  }
+  const out = [];
+  for (let r = 0; r < rows.length; r++) {
+    const cells = rows[r] || {}; const arr = [];
+    for (let c = 0; c <= maxCol; c++) arr.push(cells[c] != null ? cells[c] : '');
+    out.push(arr);
+  }
+  return trimRows(out);
+}
+
+/* xls（BIFF8 / OLE2 复合文档）解析 */
+function parseXls(u8) {
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  if (!(u8[0] === 0xD0 && u8[1] === 0xCF && u8[2] === 0x11 && u8[3] === 0xE0)) throw new Error('不是有效的 .xls 文件（OLE2 头部不符）');
+  const SECT = 512;
+  // 复合文档：前 512 字节为头，扇区 N 位于 (N+1)*SECT
+  const secOff = s => (s + 1) * SECT;
+  const numFAT = dv.getUint32(44, true);
+  const dirStart = dv.getUint32(48, true);
+  const miniCutoff = dv.getUint32(56, true);
+  const miniFatStart = dv.getUint32(60, true);
+  const miniFatCount = dv.getUint32(64, true);
+  const difatStart = dv.getUint32(68, true);
+  const difatCount = dv.getUint32(72, true);
+  const fatSectors = [];
+  for (let i = 0; i < numFAT; i++) { const s = dv.getUint32(76 + i * 4, true); if (s < 0xFFFFFFFC) fatSectors.push(s); }
+  let dsec = difatStart;
+  for (let k = 0; k < difatCount && dsec >= 0 && dsec < 0xFFFFFFFC; k++) {
+    const base = secOff(dsec);
+    for (let i = 0; i < 127; i++) { const s = dv.getUint32(base + i * 4, true); if (s < 0xFFFFFFFC) fatSectors.push(s); }
+    dsec = dv.getUint32(base + 127 * 4, true);
+  }
+  const fat = [];
+  for (const fs of fatSectors) { const base = secOff(fs); for (let i = 0; i < 128; i++) fat.push(dv.getUint32(base + i * 4, true)); }
+  const follow = (start) => { const out = []; let s = start; const seen = new Set(); while (s >= 0 && s < fat.length && s !== 0xFFFFFFFE && !seen.has(s)) { seen.add(s); out.push(s); s = fat[s]; } return out; };
+  const entries = [];
+  for (const sec of follow(dirStart)) {
+    const base = secOff(sec);
+    for (let i = 0; i < 4; i++) {
+      const eo = base + i * 128; const type = u8[eo + 66]; if (type === 0) continue;
+      const nameLen = u8[eo + 64] | (u8[eo + 65] << 8);
+      let name = ''; for (let j = 0; j + 1 < nameLen; j += 2) name += String.fromCharCode(u8[eo + j] | (u8[eo + j + 1] << 8));
+      name = name.replace(/\0+$/, ''); // 去掉 UTF-16 名称末尾的空字符（否则 "Workbook\0" 匹配不上）
+      entries.push({ name, type, start: dv.getUint32(eo + 116, true), size: dv.getUint32(eo + 120, true) });
+    }
+  }
+  const rootEntry = entries.find(e => e.type === 5);
+  const miniFat = [];
+  if (miniFatCount > 0 && rootEntry) { for (const s of follow(miniFatStart)) { const base = secOff(s); for (let i = 0; i < 128; i++) miniFat.push(dv.getUint32(base + i * 4, true)); } }
+  function readFatStream(entry) { const chain = follow(entry.start); const out = new Uint8Array(entry.size); let p = 0; for (const sec of chain) { const base = secOff(sec); const n = Math.min(SECT, entry.size - p); if (n <= 0) break; out.set(u8.subarray(base, base + n), p); p += n; } return out; }
+  let miniStreamBytes = null;
+  if (rootEntry && rootEntry.size > 0) miniStreamBytes = readFatStream(rootEntry);
+  function readMiniStream(entry) { const out = new Uint8Array(entry.size); let p = 0, s = entry.start; const seen = new Set(); while (s >= 0 && s < miniFat.length && s !== 0xFFFFFFFE && !seen.has(s)) { seen.add(s); const base = s * 64; const n = Math.min(64, entry.size - p); if (n <= 0) break; out.set(miniStreamBytes.subarray(base, base + n), p); p += n; s = miniFat[s]; } return out; }
+  const readStream = (entry) => (entry.size < miniCutoff && miniStreamBytes) ? readMiniStream(entry) : readFatStream(entry);
+  const wbEntry = entries.find(e => e.type === 2 && /^(Workbook|Book)$/i.test(e.name));
+  if (!wbEntry) throw new Error('未找到 Workbook 流');
+  return parseWorkbookBiff(readStream(wbEntry));
+}
+function parseWorkbookBiff(buf) {
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength); const len = buf.length;
+  let sst = [], first = null, pos = 0;
+  while (pos + 4 <= len) {
+    const id = dv.getUint16(pos, true), sz = dv.getUint16(pos + 2, true), d0 = pos + 4, d1 = d0 + sz;
+    if (id === 0x0809) { // BOF
+      if (dv.getUint16(d0 + 2, true) === 0x0010) { // worksheet
+        const res = parseSheetBiff(buf, pos, sst);
+        if (first === null) first = res.rows;
+        pos = (res.end && res.end > pos + 4) ? res.end : d1; continue;
+      }
+    } else if (id === 0x00FC) { sst = sst.concat(parseSST(buf, d0, sz)); } // 共享字符串表
+    pos = d1;
+  }
+  return first || [];
+}
+function parseSST(buf, d0, sz) {
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  // SST 布局：cstTotal(d0) cstUnique(d0+4)，字符串表从 d0+8 开始
+  const nUnique = dv.getUint32(d0 + 4, true); let p = d0 + 8; const arr = [];
+  for (let i = 0; i < nUnique && p < d0 + sz; i++) {
+    const cch = dv.getUint16(p, true), flag = dv.getUint8(p + 2); p += 3;
+    const r = readXlsStrRaw(buf, p, cch, flag); arr.push(r.text); p += r.bytes;
+  }
+  return arr;
+}
+function parseSheetBiff(buf, bofPos, sst) {
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength); const len = buf.length;
+  // 从 BOF 记录之后开始扫描（跳过 BOF 头部及其 16 字节数据体）
+  let pos = bofPos + 4 + dv.getUint16(bofPos + 2, true); const grid = {};
+  const setCell = (r, c, v) => { if (r < 0 || c < 0) return; (grid[r] = grid[r] || [])[c] = v; };
+  let end = bofPos;
+  while (pos + 4 <= len) {
+    const id = dv.getUint16(pos, true), sz = dv.getUint16(pos + 2, true), d0 = pos + 4, d1 = d0 + sz;
+    if (id === 0x000A) { end = d1; break; } // EOF
+    // BIFF8 单元格记录统一布局：rw(2) col(2) ixfe(2) value...（先行后列，值在偏移 +6）
+    if (id === 0x0208) { /* ROW */ }
+    else if (id === 0x0002) { const r = dv.getUint16(d0, true), c = dv.getUint16(d0 + 2, true); setCell(r, c, String(dv.getFloat64(d0 + 6, true))); }
+    else if (id === 0x00FD) { const r = dv.getUint16(d0, true), c = dv.getUint16(d0 + 2, true); const i = dv.getUint32(d0 + 6, true); setCell(r, c, sst[i] != null ? sst[i] : ''); }
+    else if (id === 0x0203) { const r = dv.getUint16(d0, true), c = dv.getUint16(d0 + 2, true); const cch = dv.getUint16(d0 + 6, true), flag = dv.getUint8(d0 + 8); setCell(r, c, readXlsStr(buf, d0 + 9, cch, flag)); }
+    else if (id === 0x027E) { const r = dv.getUint16(d0, true), c = dv.getUint16(d0 + 2, true); setCell(r, c, rkToNum(dv.getInt32(d0 + 6, true))); }
+    else if (id === 0x00BD) { const r = dv.getUint16(d0, true), cf = dv.getUint16(d0 + 2, true), cl = dv.getUint16(d1 - 2, true); let p = d0 + 4; for (let c = cf; c <= cl; c++) { setCell(r, c, rkToNum(dv.getInt32(p + 2, true))); p += 6; } }
+    pos = d1;
+  }
+  return { rows: gridToRows(grid), end };
+}
+function readXlsStr(buf, p, cch, flag) {
+  const dv = new DataView(buf.buffer, buf.byteOffset, buf.byteLength);
+  if (flag & 0x01) { let s = ''; for (let i = 0; i < cch; i++) s += String.fromCharCode(dv.getUint16(p + i * 2, true)); return s; }
+  let s = ''; for (let i = 0; i < cch; i++) s += String.fromCharCode(buf[p + i]); return s;
+}
+function readXlsStrRaw(buf, p, cch, flag) { return { text: readXlsStr(buf, p, cch, flag), bytes: cch * ((flag & 0x01) ? 2 : 1) }; }
+function rkToNum(rk) {
+  let v;
+  if (rk & 0x02) { v = (rk & 0x7FFFFFFC) >> 2; if (rk & 0x80000000) v -= (1 << 30); }
+  else { const b = new ArrayBuffer(4), bw = new DataView(b); bw.setInt32(0, rk & 0xFFFFFFFA, true); v = bw.getFloat32(0, true); }
+  if (rk & 0x01) v = v * 100;
+  if (Math.abs(v - Math.round(v)) < 1e-9) v = Math.round(v);
+  return String(v);
+}
+function gridToRows(grid) {
+  const rs = Object.keys(grid).map(Number); if (!rs.length) return [];
+  const maxR = Math.max.apply(null, rs); let maxC = 0;
+  rs.forEach(r => { const row = grid[r]; for (const c in row) { const ci = +c; if (ci > maxC) maxC = ci; } });
+  const out = [];
+  for (let r = 0; r <= maxR; r++) { const row = grid[r] || {}; const arr = []; for (let c = 0; c <= maxC; c++) arr.push(row[c] != null ? String(row[c]) : ''); out.push(arr); }
+  return trimRows(out);
+}
+/* 去掉末尾全空行与全空列，避免导入时出现多余空白行 */
+function trimRows(out) {
+  while (out.length && out[out.length - 1].every(x => String(x == null ? '' : x) === '')) out.pop();
+  if (!out.length) return [];
+  let lastCol = out[0].length - 1;
+  while (lastCol >= 0 && out.every(r => String(r[lastCol] == null ? '' : r[lastCol]) === '')) lastCol--;
+  if (lastCol < 0) return [];
+  if (lastCol < out[0].length - 1) out = out.map(r => r.slice(0, lastCol + 1));
+  return out;
+}
+/* 入口：根据文件签名自动选择 xlsx / xls */
+function parseExcelBytes(u8, name) {
+  name = name || '';
+  if (u8[0] === 0x50 && u8[1] === 0x4B) return parseXlsx(u8);          // PK → ZIP (xlsx)
+  if (u8[0] === 0xD0 && u8[1] === 0xCF) return parseXls(u8);           // OLE2 → xls
+  throw new Error('无法识别的文件格式，请使用 .xlsx / .xls / .csv');
+}
+async function parseExcelRows(file) {
+  const u8 = new Uint8Array(await file.arrayBuffer());
+  return parseExcelBytes(u8, file.name);
+}
+
+/* ---------- 页面跳转 & 跨模块联动提醒 ---------- */
+function goNav(key) {
+  if (!NAV.some(n => n.key === key)) return;
+  current = key; renderNav(); renderView(); layoutFix();
+  if (window.innerWidth <= 768) window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+/* 按日期取最近一次考试（无日期时退回数组最后一项），供首页/联动使用 */
+function latestExamByDate() {
+  if (!state.exams.length) return null;
+  const dated = state.exams.filter(e => e.date);
+  const pool = dated.length ? dated : state.exams;
+  return pool.reduce((a, b) => ((a.date || '') < (b.date || '') ? b : a));
+}
+/* 全站联动：当前「最该处理」的待办清单（考勤/转段/预警/成绩），点击直达对应页 */
+function todayTodo() {
+  const items = [];
+  if (!state.students.length) return items; // 空名单不催办
+  const t = today();
+  if (!state.attendance[t]) {
+    items.push({ ico: '📅', txt: '今日出勤尚未登记', sub: '按日登记后将自动汇总到首页「考勤管理」', page: 'attendance', w: false });
+  }
+  const near = (state.transfer.nodes || []).filter(n => n.date && dayDiff(n.date) >= 0 && dayDiff(n.date) <= 7)
+    .sort((a, b) => dayDiff(a.date) - dayDiff(b.date));
+  if (near.length) {
+    const n = near[0], diff = dayDiff(n.date);
+    items.push({ ico: '🎓', txt: diff === 0 ? `转段节点「${n.name}」就是今天！` : `转段节点「${n.name}」还有 ${diff} 天`, sub: (n.date || '') + ' · 请提前准备相关材料', page: 'home', w: diff <= 3 });
+  }
+  const link = computeLinkage();
+  if (link.length) {
+    items.push({ ico: '⚠️', txt: `${link.length} 名学生触发联动预警`, sub: '缺勤≥3 / 迟到≥3 / 不及格≥2科 / 处分 / 成绩下滑', page: 'key', w: true });
+  }
+  const last = latestExamByDate();
+  if (last) {
+    const map = state.scores[last.id] || {};
+    const hasAny = state.students.some(s => {
+      const sc = map[s.id]; if (!sc) return false;
+      return SUBJECTS.some(sub => sc[sub] !== '' && sc[sub] != null && isFinite(Number(sc[sub])));
+    });
+    if (!hasAny) items.push({ ico: '📊', txt: `「${last.name}」成绩尚未录入`, sub: '录入后自动生成班级统计、排名与趋势', page: 'scores', w: false });
+  }
+  return items;
+}
+function viewReminderStrip() {
+  const items = todayTodo();
+  const list = items.map(it =>
+    `<button class="rem-item${it.w ? ' rem-warn' : ''}" data-go="${it.page}" type="button">
+       <span class="rem-ico">${it.ico}</span>
+       <span class="rem-txt"><b>${esc(it.txt)}</b><i>${esc(it.sub || '')}</i></span>
+       <span class="rem-arrow">›</span></button>`).join('');
+  return `<div class="section reminder${items.length ? '' : ' done'}">
+    <div class="rem-head"><h3>🧭 今日待办 · 智能提醒</h3><span class="muted">由全站数据自动联动生成 · 点击直达对应页面</span></div>
+    ${items.length
+      ? `<div class="rem-list">${list}</div>`
+      : `<div class="rem-done">✅ 今日各项数据已就绪：出勤已登记、无临近转段节点、无联动预警、最近考试成绩已录入。继续保持～</div>`}
+  </div>`;
 }
 
 /* ---------- 转段升学倒计时 ---------- */
@@ -885,12 +1435,36 @@ function viewTransferBlock() {
   </div>`;
 }
 function openTransferForm() {
-  const nodes = state.transfer.nodes;
-  const html = nodes.map((n, i) => `<div class="field"><label>${esc(n.name)}</label><input type="date" id="tf_${i}" value="${esc(n.date || '')}"></div>`).join('');
+  const html =
+    `<div id="tf-list"></div>
+     <div class="row" style="margin-top:4px"><button class="btn sm" id="tf-add">＋ 添加节点</button></div>
+     <div class="muted" style="margin-top:8px">倒计时按各节点日期自动计算「下一节点」与剩余天数；可自由增删改节点名称与时间。</div>`;
   openModal('设置转段关键节点', html, () => {
-    nodes.forEach((n, i) => n.date = $('#tf_' + i).value);
+    const next = [];
+    state.transfer.nodes.forEach((n, i) => {
+      const name = $('#tf_name_' + i).value.trim();
+      const date = $('#tf_date_' + i).value;
+      if (name) next.push({ name, date });
+    });
+    state.transfer.nodes = next;
     save(); renderView(); toast('节点已保存');
   });
+  const draw = () => {
+    const box = $('#tf-list');
+    if (!box) return;
+    box.innerHTML = state.transfer.nodes.map((n, i) => `
+      <div class="field" style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+        <input id="tf_name_${i}" value="${esc(n.name)}" placeholder="节点名称" style="flex:1">
+        <input type="date" id="tf_date_${i}" value="${esc(n.date || '')}">
+        <button class="btn danger sm" data-deltf="${i}" title="删除该节点">✕</button>
+      </div>`).join('');
+    $$('[data-deltf]', box).forEach(b => b.onclick = () => {
+      state.transfer.nodes.splice(Number(b.dataset.deltf), 1);
+      draw();
+    });
+  };
+  draw();
+  $('#tf-add').onclick = () => { state.transfer.nodes.push({ name: '新节点', date: '' }); draw(); };
 }
 
 /* ---------- 学生名单 ---------- */
@@ -912,7 +1486,7 @@ function viewStudents(c) {
       <th>#</th><th class="col-name">姓名</th><th>性别</th><th>身份证号</th><th>住校/走读</th><th>联系电话</th>
       <th>父亲</th><th>父亲电话</th><th>母亲</th><th>母亲电话</th><th>小组</th><th>关爱标签</th><th>操作</th></tr></thead><tbody id="stu-body">`;
   if (state.students.length === 0)
-    html += `<tr><td colspan="13" class="muted">还没有学生，点击「添加学生」或从顶部「模板 / 导入」批量录入。</td></tr>`;
+    html += `<tr><td colspan="13" class="muted">还没有学生，点击「添加学生」或从顶部「模板 / 导入」批量录入（支持 .xlsx / .xls / .csv）。</td></tr>`;
   state.students.forEach((s, i) => {
     const gcls = s.gender === '女' ? 'g-girl' : 'g-boy';
     html += `<tr data-search="${esc((s.name + ' ' + s.phone + ' ' + (s.idCard || '') + ' ' + (s.group || '')).toLowerCase())}"><td>${i + 1}</td><td class="${gcls} col-name"><b>${esc(s.name)}</b></td><td>${esc(s.gender)}</td><td>${esc(s.idCard || '')}</td><td>${esc(s.board)}</td>
@@ -952,6 +1526,8 @@ function viewStudents(c) {
       Object.keys(state.attendance).forEach(d => { if (state.attendance[d]) delete state.attendance[d][sid]; });
       state.keyStudents = state.keyStudents.filter(k => k.studentId !== sid);
       state.committee = state.committee.filter(m => m.studentId !== sid);
+      state.honors = (state.honors || []).filter(h => h.studentId !== sid);
+      if (state.points && state.points.balances) delete state.points.balances[sid];
       // 值日生表按姓名存储，需把该生从每天的值日名单中移除
       if (sname) {
         Object.keys(state.duty).forEach(d => {
@@ -1013,14 +1589,27 @@ function viewSeating(c) {
   const cols = cfg.cols || 8, rows = cfg.rows || 7;
   const opts = sel => `<option value="">（空）</option>` +
     state.students.map(s => `<option value="${s.id}" ${sel === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('');
-  // 排座情况统计（含重复排座检测）
-  const used = {}; let dup = 0;
-  Object.keys(cfg.layout).forEach(k => {
-    const v = cfg.layout[k]; if (!v) return;
-    if (used[v]) dup++; used[v] = 1;
-  });
-  const seatedN = Object.keys(used).length;
-  const unseated = Math.max(0, state.students.length - seatedN);
+  // 排座情况统计（含重复排座检测：统计“被重复的学生数”与“多占的座位数”）
+  const seatStats = () => {
+    const used = {}; const holder = {};
+    Object.keys(cfg.layout).forEach(k => {
+      const v = cfg.layout[k]; if (!v) return;
+      used[v] = (used[v] || 0) + 1; holder[k] = v;
+    });
+    const dupNames = Object.keys(used).filter(n => used[n] > 1);
+    const dupExtra = dupNames.reduce((a, n) => a + used[n] - 1, 0);
+    return {
+      seatedN: Object.keys(used).length,
+      unseated: Math.max(0, state.students.length - Object.keys(used).length),
+      dupNames, dupExtra, holder
+    };
+  };
+  const st = seatStats();
+  const pillRow = (S, total) =>
+    `<span class="pill">座位 <b>${total}</b> 个</span>` +
+    `<span class="pill">已排 <b>${S.seatedN}</b> 人</span>` +
+    `<span class="pill${S.unseated ? ' warn-pill' : ''}">未排 <b>${S.unseated}</b> 人</span>` +
+    (S.dupExtra ? `<span class="pill warn-pill">⚠️ ${S.dupNames.slice(0, 3).map(id => esc(stuName(id))).join('、')}${S.dupNames.length > 3 ? ' 等' : ''} 被重复排座（多占 ${S.dupExtra} 座）</span>` : '');
   let html =
     `<div class="view-head"><div><div class="view-title">🪑 座次表</div>` +
     `<div class="view-desc">点击每格选择学生；改动即时保存，名单变动后可重新自动排座</div></div>
@@ -1032,16 +1621,15 @@ function viewSeating(c) {
        <button class="btn sm" id="clear-seat">清空</button>
      </div></div>
      <div class="section seat-wrap">
-       <div class="row" style="margin-bottom:8px">
-         <span class="pill">座位 <b>${cols * rows}</b> 个</span>
-         <span class="pill">已排 <b>${seatedN}</b> 人</span>
-         <span class="pill${unseated ? ' warn-pill' : ''}">未排 <b>${unseated}</b> 人</span>
-         ${dup ? `<span class="pill warn-pill">⚠️ 有 ${dup} 人被重复排座</span>` : ''}
+       <div class="row" style="margin-bottom:8px" id="seat-pills">
+         ${pillRow(st, cols * rows)}
        </div>
        <div class="seat-grid" style="grid-template-columns:repeat(${cols},1fr)">`;
   for (let i = 0; i < cols * rows; i++) {
     const sid = cfg.layout[i] || '';
-    html += `<div class="seat"><select data-seat="${i}">${opts(sid)}</select></div>`;
+    const st = sid ? state.students.find(x => x.id === sid) : null;
+    const gcls = st ? (st.gender === '女' ? 'seat-girl' : st.gender === '男' ? 'seat-boy' : '') : '';
+    html += `<div class="seat ${gcls}"><select data-seat="${i}">${opts(sid)}</select></div>`;
   }
   html += `</div></div>`;
   c.innerHTML = html;
@@ -1066,9 +1654,20 @@ function viewSeating(c) {
     if (!confirm('确定清空全部座次安排？')) return;
     cfg.layout = {}; save(); renderView(); toast('已清空座次');
   };
-  // 改动即时保存，避免切换页面后丢失
+  // 改动即时保存 + 统计即时刷新，避免切换页面后丢失
+  const refreshPills = () => {
+    const p = $('#seat-pills');
+    if (p) p.innerHTML = pillRow(seatStats(), cfg.cols * cfg.rows);
+  };
   $$('[data-seat]', c).forEach(s => s.onchange = () => {
-    cfg.layout[s.dataset.seat] = s.value; save(); toast('座位已保存');
+    cfg.layout[s.dataset.seat] = s.value;
+    // 排座后同步刷新该格的性别配色
+    const cell = s.closest('.seat');
+    if (cell) {
+      const stu = s.value ? state.students.find(x => x.id === s.value) : null;
+      cell.className = 'seat ' + (stu ? (stu.gender === '女' ? 'seat-girl' : stu.gender === '男' ? 'seat-boy' : '') : '');
+    }
+    save(); refreshPills(); toast('座位已保存');
   });
 }
 
@@ -1522,10 +2121,11 @@ function computeLinkage() {
     });
   }
   const inKey = new Set(state.keyStudents.map(k => k.studentId));
+  const punishIds = new Set((state.honors || []).filter(h => h.type === 'punish').map(h => h.studentId));
   return state.students.filter(s =>
     s.singleParent || s.specialHealth ||
     att[s.id].absent >= 3 || att[s.id].late >= 3 ||
-    fail[s.id] >= 2 || drop[s.id] > 0)
+    fail[s.id] >= 2 || drop[s.id] > 0 || punishIds.has(s.id))
     .map(s => {
       const reasons = [];
       if (s.singleParent) reasons.push('单亲');
@@ -1534,6 +2134,7 @@ function computeLinkage() {
       if (att[s.id].late >= 3) reasons.push('迟到' + att[s.id].late + '次');
       if (fail[s.id] >= 2) reasons.push('不及格' + fail[s.id] + '科');
       if (drop[s.id] > 0) reasons.push('总分下滑' + drop[s.id] + '分');
+      if (punishIds.has(s.id)) reasons.push('处分');
       return { s, reasons, added: inKey.has(s.id) };
     });
 }
@@ -1543,23 +2144,32 @@ function linkageOverview() {
   const link = computeLinkage();
   const attDays = Object.keys(state.attendance).length;
   let lastExam = null;
-  if (state.exams.length) {
-    const e = state.exams[state.exams.length - 1];
-    const scored = examRanking(e.id, SUBJECTS).filter(r => r.sum != null);
+  const le = latestExamByDate();
+  if (le) {
+    const scored = examRanking(le.id, SUBJECTS).filter(r => r.sum != null);
     if (scored.length) {
       const avg = scored.reduce((a, b) => a + b.sum, 0) / scored.length;
-      lastExam = { name: e.name, avg: avg.toFixed(1), cnt: scored.length };
+      lastExam = { name: le.name, avg: avg.toFixed(1), cnt: scored.length };
     }
   }
+  const warnNames = link.slice(0, 4).map(x => `<span class="tag warn">${esc(x.s.name)}</span>`).join('');
+  const more = link.length > 4 ? `<span class="muted">等 ${link.length} 人</span>` : '';
   return `<div class="section linkage-block"><h3>🔗 全站联动态势</h3>
     <div class="row">
       <span class="pill">👥 学生 <b>${total}</b> 人</span>
       <span class="pill">📅 出勤登记 <b>${attDays}</b> 天</span>
       <span class="pill">⭐ 重点关注 <b>${state.keyStudents.length}</b> 人</span>
+      <span class="pill">🏆 荣誉 <b>${(state.honors || []).filter(h => h.type === 'honor').length}</b></span>
+      <span class="pill">📋 处分 <b>${(state.honors || []).filter(h => h.type === 'punish').length}</b></span>
+      <span class="pill">🎁 兑换 <b>${(state.points && state.points.records || []).length}</b> 次</span>
       <span class="pill${link.length ? ' warn-pill' : ''}">⚠️ 联动预警 <b>${link.length}</b> 人</span>
       ${lastExam ? `<span class="pill">📊 最近「${esc(lastExam.name)}」人均总分 <b>${lastExam.avg}</b> 分</span>` : ''}
     </div>
-    <div class="muted" style="margin-top:8px">自动汇总自：学生名单 · 出勤记录 · 成绩分析 · 重点关注；预警规则为缺勤≥3次、迟到≥3次、累计不及格≥2科，或最近两次考试总分下滑≥30分。</div>
+    ${link.length ? `<div class="link-jump-row">
+      <span class="muted">触发预警：</span>${warnNames}${more}
+      <button class="link-jump" data-go="key" type="button">去「重点关注」处理 ›</button>
+    </div>` : ''}
+    <div class="muted" style="margin-top:8px">自动汇总自：学生名单 · 出勤记录 · 成绩分析 · 重点关注 · 荣誉与处分；预警规则为缺勤≥3次、迟到≥3次、累计不及格≥2科、受处分，或最近两次考试总分下滑≥30分。</div>
   </div>`;
 }
 function viewKey(c) {
@@ -1645,6 +2255,141 @@ function viewKey(c) {
   });
   $$('[data-delkey]', c).forEach(b => b.onclick = () => {
     state.keyStudents.splice(Number(b.dataset.delkey), 1); save(); renderView();
+  });
+}
+
+/* ---------- 荣誉与处分 ---------- */
+function viewHonors(c) {
+  const opts = `<option value="">选择学生</option>` + state.students.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join('');
+  const honorCnt = state.honors.filter(h => h.type === 'honor').length;
+  const punishCnt = state.honors.filter(h => h.type === 'punish').length;
+  let html =
+    `<div class="view-head"><div><div class="view-title">🏆 荣誉与处分</div>` +
+    `<div class="view-desc">记录本班学生的荣誉奖项与违纪处分；处分自动纳入「重点关注」联动预警</div></div></div>
+     <div class="section"><div class="row" style="margin-bottom:10px">
+       <span class="pill">🏅 荣誉 <b>${honorCnt}</b> 条</span>
+       <span class="pill warn-pill">⚠️ 处分 <b>${punishCnt}</b> 条</span>
+     </div>
+     <div class="ledger-tools">
+       <select id="h_stu">${opts}</select>
+       <select id="h_type"><option value="honor">荣誉</option><option value="punish">处分</option></select>
+       <input id="h_title" placeholder="荣誉名称 / 处分事由" style="flex:1">
+       <input id="h_level" placeholder="级别(如：校级/市级)" style="width:110px">
+       <input id="h_date" type="date" value="${today()}" style="width:150px">
+       <button class="btn primary sm" id="add-honor">＋ 添加</button>
+     </div></div>
+     <div class="section"><div class="ledger-list">`;
+  if (state.honors.length === 0) html += `<div class="ledger-empty">暂无荣誉与处分记录。</div>`;
+  state.honors.slice().reverse().forEach((h, idx) => {
+    const realIdx = state.honors.length - 1 - idx;
+    const isP = h.type === 'punish';
+    html += `<div class="ledger-item"><div class="li-main">
+      <div><b>${esc(stuName(h.studentId))}</b> <span class="tag ${isP ? 'warn' : 'good'}">${isP ? '处分' : '荣誉'}</span> <span class="tag">${esc(h.title || '')}</span></div>
+      <div class="li-meta">${isP ? '处分事由' : '荣誉级别'}：${esc(h.level || '—')}　｜　日期：${esc(h.date || '—')}${h.note ? '　｜　备注：' + esc(h.note) : ''}</div>
+    </div><button class="btn danger sm" data-delhonor="${realIdx}">删除</button></div>`;
+  });
+  html += `</div></div>`;
+  c.innerHTML = html;
+  $('#add-honor').onclick = () => {
+    const sid = $('#h_stu').value;
+    if (!sid) { toast('请先选择学生'); return; }
+    const title = $('#h_title').value.trim();
+    if (!title) { toast('请填写荣誉名称或处分事由'); return; }
+    state.honors.push({
+      id: uid(), studentId: sid, type: $('#h_type').value,
+      title, level: $('#h_level').value.trim(), date: $('#h_date').value, note: ''
+    });
+    save(); renderView(); toast('已记录');
+  };
+  $$('[data-delhonor]', c).forEach(b => b.onclick = () => {
+    state.honors.splice(Number(b.dataset.delhonor), 1); save(); renderView(); toast('已删除');
+  });
+}
+
+/* ---------- 积分兑换 ---------- */
+function viewPoints(c) {
+  const pts = state.points;
+  let html =
+    `<div class="view-head"><div><div class="view-title">🎁 积分兑换</div>` +
+    `<div class="view-desc">记录学生日常表现积分，兑换自定义奖励（如提前一天回家卡、免值日卡）</div></div></div>
+     <div class="section"><h3>🎁 奖励池设置</h3>
+       <div class="ledger-tools">
+         <input id="rw_name" placeholder="奖励名称（如：提前一天回家卡）" style="flex:1">
+         <input id="rw_cost" type="number" min="1" placeholder="所需积分" style="width:120px">
+         <button class="btn primary sm" id="add-rw">＋ 添加奖励</button>
+       </div>
+       <div class="ledger-list" id="rw-list">`;
+  if (pts.rewards.length === 0) html += `<div class="ledger-empty">暂无奖励，添加后学生即可兑换。</div>`;
+  pts.rewards.forEach((r, i) => {
+    html += `<div class="ledger-item"><div class="li-main"><div><b>${esc(r.name)}</b> <span class="tag">${r.cost} 分</span></div></div>
+      <button class="btn danger sm" data-delrw="${i}">删除</button></div>`;
+  });
+  html += `</div></div>`;
+  html += `<div class="section"><h3>👥 学生积分</h3><div class="row" style="margin-bottom:8px">
+       <span class="muted">直接在本工作台增减积分：输入额度后点 ＋/－，或使用快捷 ±5 / ±10</span>
+     </div><table class="tbl"><thead><tr><th>学生</th><th>当前积分</th><th>调整额度</th><th>调整</th><th>兑换</th></tr></thead><tbody>`;
+  if (state.students.length === 0) html += `<tr><td colspan="5" class="muted">还没有学生，请先到「学生名单」添加。</td></tr>`;
+  state.students.forEach(s => {
+    const bal = Number(pts.balances[s.id] || 0);
+    const rwOpts = pts.rewards.map(r => `<option value="${r.id}">${esc(r.name)}（${r.cost}分）</option>`).join('');
+    html += `<tr data-pid="${s.id}">
+      <td><b>${esc(s.name)}</b></td>
+      <td><b class="pt-bal">${bal}</b> 分</td>
+      <td><input class="pt-amt" type="number" min="1" value="1" data-amt="${s.id}" style="width:64px"></td>
+      <td>
+        <button class="btn sm" data-pt="${s.id}" data-d="1">＋</button>
+        <button class="btn sm" data-pt="${s.id}" data-d="-1">－</button>
+        <button class="btn sm" data-pt="${s.id}" data-d="5">+5</button>
+        <button class="btn sm" data-pt="${s.id}" data-d="10">+10</button>
+        <button class="btn sm" data-pt="${s.id}" data-d="-5">-5</button>
+        <button class="btn sm" data-pt="${s.id}" data-d="-10">-10</button>
+      </td>
+      <td><select data-ex="${s.id}"><option value="">—</option>${rwOpts}</select>
+        <button class="btn sm" data-exbtn="${s.id}">兑换</button></td>
+    </tr>`;
+  });
+  html += `</tbody></table></div>`;
+  html += `<div class="section"><h3>📜 兑换记录</h3><div class="ledger-list">`;
+  if (pts.records.length === 0) html += `<div class="ledger-empty">暂无兑换记录。</div>`;
+  pts.records.slice().reverse().forEach(r => {
+    html += `<div class="ledger-item"><div class="li-main">
+      <div><b>${esc(stuName(r.studentId))}</b> 兑换 <span class="tag good">${esc(r.rewardName)}</span> <span class="tag">-${r.cost} 分</span></div>
+      <div class="li-meta">🕒 ${esc(r.date || '')}</div></div></div>`;
+  });
+  html += `</div></div>`;
+  c.innerHTML = html;
+  $('#add-rw').onclick = () => {
+    const name = $('#rw_name').value.trim();
+    const cost = Number($('#rw_cost').value);
+    if (!name || !cost || cost <= 0) { toast('请填写奖励名称与正整数积分'); return; }
+    pts.rewards.push({ id: uid(), name, cost });
+    save(); renderView(); toast('已添加奖励');
+  };
+  $$('[data-delrw]', c).forEach(b => b.onclick = () => {
+    pts.rewards.splice(Number(b.dataset.delrw), 1); save(); renderView(); toast('已删除奖励');
+  });
+  $$('[data-pt]', c).forEach(b => b.onclick = () => {
+    const sid = b.dataset.pt; let d = Number(b.dataset.d);
+    if (d === 1 || d === -1) {
+      const inp = $(`[data-amt="${sid}"]`, c);
+      const amt = Math.max(1, Math.abs(Number(inp ? inp.value : 1) || 1));
+      d = d < 0 ? -amt : amt;
+    }
+    pts.balances[sid] = (Number(pts.balances[sid] || 0)) + d;
+    save(); renderView(); toast('积分已更新：' + (d > 0 ? '+' : '') + d);
+  });
+  $$('[data-exbtn]', c).forEach(b => b.onclick = () => {
+    const sid = b.dataset.exbtn;
+    const sel = $(`[data-ex="${sid}"]`, c);
+    const rid = sel ? sel.value : '';
+    if (!rid) { toast('请选择要兑换的奖励'); return; }
+    const rw = pts.rewards.find(r => r.id === rid);
+    if (!rw) return;
+    const bal = Number(pts.balances[sid] || 0);
+    if (bal < rw.cost) { toast(`${esc(stuName(sid))} 积分不足（当前 ${bal}，需 ${rw.cost}）`); return; }
+    pts.balances[sid] = bal - rw.cost;
+    pts.records.push({ id: uid(), studentId: sid, rewardId: rw.id, rewardName: rw.name, cost: rw.cost, date: today() });
+    save(); renderView(); toast('兑换成功：' + rw.name);
   });
 }
 
@@ -1763,93 +2508,107 @@ function importData(file) {
   r.readAsText(file);
 }
 function downloadTemplate() {
-  const head = '姓名,性别,身份证号,住校走读,联系电话,父亲,父亲电话,母亲,母亲电话,小组,单亲(是/否),特殊体质(是/否),备注\n';
-  const sample = '张三,男,110101200801011234,住校,13800000000,张父,13900000000,李母,13700000000,一组,否,否,示例\n';
-  download('学生名单导入模板.csv', head + sample, 'text/csv');
-  toast('模板已下载');
+  const head = ['姓名', '性别', '身份证号', '住校走读', '联系电话', '父亲', '父亲电话', '母亲', '母亲电话', '小组', '单亲(是/否)', '特殊体质(是/否)', '备注'];
+  const sample = ['张三', '男', '110101200801011234', '住校', '13800000000', '张父', '13900000000', '李母', '13700000000', '一组', '否', '否', '示例'];
+  downloadXlsx('学生名单导入模板.xlsx', [head, sample]);
+  toast('学生名单模板(.xlsx)已下载，可用 Excel/WPS 填写后导入');
 }
-function importStudentsCSV(file) {
-  const r = new FileReader();
-  r.onload = () => {
-    try {
-      const rows = csvRows(r.result);
-      if (rows.length < 2) { toast('模板为空'); return; }
-      const head = rows[0].map(h => String(h).trim());
-      const idx = k => head.indexOf(k);
-      const newStus = [];
-      for (let i = 1; i < rows.length; i++) {
-        const cols = rows[i];
-        const name = (cols[idx('姓名')] || '').trim();
-        if (!name) continue;
-        newStus.push({
-          id: uid(), name,
-          gender: (cols[idx('性别')] || '男').trim(),
-          idCard: (cols[idx('身份证号')] || '').trim(),
-          board: (cols[idx('住校走读')] || '住校').trim(),
-          phone: (cols[idx('联系电话')] || '').trim(),
-          father: (cols[idx('父亲')] || '').trim(),
-          fatherPhone: (cols[idx('父亲电话')] || '').trim(),
-          mother: (cols[idx('母亲')] || '').trim(),
-          motherPhone: (cols[idx('母亲电话')] || '').trim(),
-          parent: (cols[idx('父亲')] || cols[idx('母亲')] || '').trim(),
-          parentPhone: (cols[idx('父亲电话')] || cols[idx('母亲电话')] || '').trim(),
-          singleParent: /是/.test((cols[idx('单亲(是/否)')] || '').trim()),
-          specialHealth: /是/.test((cols[idx('特殊体质(是/否)')] || '').trim()),
-          group: (cols[idx('小组')] || '').trim(),
-          notes: (cols[idx('备注')] || '').trim()
-        });
-      }
-      if (newStus.length === 0) { toast('未解析到学生'); return; }
-      if (confirm(`将导入 ${newStus.length} 名学生，确定？`)) {
-        state.students = state.students.concat(newStus);
-        save(); refresh(); toast(`已导入 ${newStus.length} 名学生`);
-      }
-    } catch (e) { toast('导入失败'); }
-  };
-  r.readAsText(file);
+function importStudentsFile(file) {
+  const name = file.name || '';
+  if (/\.csv$/i.test(name)) {
+    const r = new FileReader();
+    r.onload = () => { try { importStudentsRows(csvRows(r.result)); } catch (e) { toast('导入失败'); } };
+    r.readAsText(file); return;
+  }
+  // .xlsx / .xls 由浏览器原生解析（零外部依赖）
+  parseExcelRows(file).then(rows => importStudentsRows(rows))
+    .catch(e => toast('Excel 解析失败：' + (e && e.message ? e.message : e)));
+}
+function importStudentsRows(rows) {
+  if (!rows || rows.length < 1) { toast('文件为空'); return; }
+  // 自动定位表头行（含「姓名」），容忍上方有标题行
+  let hIdx = 0;
+  for (let i = 0; i < Math.min(rows.length, 12); i++) { if (rows[i] && rows[i].indexOf('姓名') >= 0) { hIdx = i; break; } }
+  const head = rows[hIdx].map(h => String(h == null ? '' : h).trim());
+  const idx = k => head.indexOf(k);
+  const newStus = [];
+  for (let i = hIdx + 1; i < rows.length; i++) {
+    const cols = rows[i];
+    const name = (cols[idx('姓名')] || '').trim();
+    if (!name) continue;
+    const idRaw = (cols[idx('身份证号')] || '').trim().replace(/\.0$/, '').replace(/\s/g, '');
+    newStus.push({
+      id: uid(), name,
+      gender: (cols[idx('性别')] || '男').trim(),
+      idCard: idRaw,
+      board: (cols[idx('住校走读')] || '住校').trim(),
+      phone: (cols[idx('联系电话')] || '').trim(),
+      father: (cols[idx('父亲')] || '').trim(),
+      fatherPhone: (cols[idx('父亲电话')] || '').trim(),
+      mother: (cols[idx('母亲')] || '').trim(),
+      motherPhone: (cols[idx('母亲电话')] || '').trim(),
+      parent: (cols[idx('父亲')] || cols[idx('母亲')] || '').trim(),
+      parentPhone: (cols[idx('父亲电话')] || cols[idx('母亲电话')] || '').trim(),
+      singleParent: /是/.test((cols[idx('单亲(是/否)')] || '').trim()),
+      specialHealth: /是/.test((cols[idx('特殊体质(是/否)')] || '').trim()),
+      group: (cols[idx('小组')] || '').trim(),
+      notes: (cols[idx('备注')] || '').trim()
+    });
+  }
+  if (newStus.length === 0) { toast('未解析到学生'); return; }
+  if (confirm(`将导入 ${newStus.length} 名学生，确定？`)) {
+    state.students = state.students.concat(newStus);
+    save(); refresh(); toast(`已导入 ${newStus.length} 名学生`);
+  }
 }
 
 /* 成绩模板下载与导入（多科） */
 function downloadScoreTemplate() {
-  const head = '姓名,' + SUBJECTS.join(',') + '\n';
-  const sample = '张三,' + SUBJECTS.map(() => '85').join(',') + '\n';
-  download('多科成绩导入模板.csv', head + sample, 'text/csv');
-  toast('成绩模板已下载');
+  const head = ['姓名'].concat(SUBJECTS);
+  const sample = ['张三'].concat(SUBJECTS.map(() => '85'));
+  downloadXlsx('多科成绩导入模板.xlsx', [head, sample]);
+  toast('成绩模板(.xlsx)已下载');
 }
-function importScoresCSV(file) {
+function importScoresFile(file) {
+  if (!state.exams.length) { toast('请先在「成绩分析」新建考试'); return; }
+  const name = file.name || '';
+  if (/\.csv$/i.test(name)) {
+    const r = new FileReader();
+    r.onload = () => { try { importScoresRows(csvRows(r.result)); } catch (e) { toast('导入失败'); } };
+    r.readAsText(file); return;
+  }
+  parseExcelRows(file).then(rows => importScoresRows(rows))
+    .catch(e => toast('Excel 解析失败：' + (e && e.message ? e.message : e)));
+}
+function importScoresRows(rows) {
   if (!state.exams.length) { toast('请先在「成绩分析」新建考试'); return; }
   const cur = (currentExam && state.exams.find(e => e.id === currentExam)) ? currentExam : state.exams[0].id;
-  const r = new FileReader();
-  r.onload = () => {
-    try {
-      const rows = csvRows(r.result);
-      if (rows.length < 2) { toast('模板为空'); return; }
-      const head = rows[0].map(h => String(h).trim());
-      const idxName = head.indexOf('姓名');
-      const subIdx = SUBJECTS.map(s => head.indexOf(s));
-      if (idxName < 0) { toast('缺少「姓名」列'); return; }
-      const map = state.scores[cur] || {};
-      let cnt = 0;
-      for (let i = 1; i < rows.length; i++) {
-        const cols = rows[i];
-        const name = (cols[idxName] || '').trim();
-        if (!name) continue;
-        const stu = state.students.find(x => x.name === name);
-        if (!stu) continue;
-        const sc = {};
-        SUBJECTS.forEach((s, si) => {
-          const ci = subIdx[si];
-          if (ci >= 0) { const v = (cols[ci] || '').trim(); sc[s] = v === '' ? '' : Number(v); }
-        });
-        map[stu.id] = sc; cnt++;
-      }
-      if (cnt === 0) { toast('未匹配到本班学生，请核对姓名'); return; }
-      if (confirm(`将导入 ${cnt} 名学生成绩到「${examName(cur)}」，确定？`)) {
-        state.scores[cur] = map; save(); currentExam = cur; renderView(); toast(`已导入 ${cnt} 名学生成绩`);
-      }
-    } catch (e) { toast('导入失败'); }
-  };
-  r.readAsText(file);
+  if (!rows || rows.length < 1) { toast('文件为空'); return; }
+  let hIdx = 0;
+  for (let i = 0; i < Math.min(rows.length, 12); i++) { if (rows[i] && rows[i].indexOf('姓名') >= 0) { hIdx = i; break; } }
+  const head = rows[hIdx].map(h => String(h == null ? '' : h).trim());
+  const idxName = head.indexOf('姓名');
+  const subIdx = SUBJECTS.map(s => head.indexOf(s));
+  if (idxName < 0) { toast('缺少「姓名」列'); return; }
+  const map = state.scores[cur] || {};
+  let cnt = 0;
+  for (let i = hIdx + 1; i < rows.length; i++) {
+    const cols = rows[i];
+    const name = (cols[idxName] || '').trim();
+    if (!name) continue;
+    const stu = state.students.find(x => x.name === name);
+    if (!stu) continue;
+    const sc = {};
+    SUBJECTS.forEach((s, si) => {
+      const ci = subIdx[si];
+      if (ci >= 0) { const v = (cols[ci] || '').trim(); sc[s] = v === '' ? '' : Number(v); }
+    });
+    map[stu.id] = sc; cnt++;
+  }
+  if (cnt === 0) { toast('未匹配到本班学生，请核对姓名'); return; }
+  if (confirm(`将导入 ${cnt} 名学生成绩到「${examName(cur)}」，确定？`)) {
+    state.scores[cur] = map; save(); currentExam = cur; renderView(); toast(`已导入 ${cnt} 名学生成绩`);
+  }
 }
 
 /* ---------------- 初始化 ---------------- */
@@ -1865,14 +2624,14 @@ function bindTopbar() {
   $('#file-input').onchange = () => {
     const f = $('#file-input').files[0];
     if (!f) return;
-    if (f.name.endsWith('.csv')) importStudentsCSV(f);
-    else importData(f);
+    if (f.name.toLowerCase().endsWith('.json')) importData(f);      // 数据备份恢复
+    else importStudentsFile(f);                                      // .csv/.xlsx/.xls 学生名单
     $('#file-input').value = '';
   };
   $('#score-file-input').onchange = () => {
     const f = $('#score-file-input').files[0];
     if (!f) return;
-    importScoresCSV(f);
+    importScoresFile(f);                                             // .csv/.xlsx/.xls 成绩
     $('#score-file-input').value = '';
   };
 }
@@ -1884,6 +2643,7 @@ function init() {
   overview();
   renderNav();
   renderView();
+  bindViewDelegates(); // 提醒/联动跳转事件委托（只绑定一次）
   layoutFix();
   window.addEventListener('resize', layoutFix);
 }
